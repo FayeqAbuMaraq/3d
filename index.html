@@ -43,8 +43,8 @@
 <div id="canvas-container"></div>
 <div id="tip"></div>
 
-<header id="app-header" class="fixed top-0 inset-x-0 z-10 p-2 md:p-4 pointer-events-none flex flex-col md:flex-row md:flex-wrap md:justify-between md:items-center gap-1.5 md:gap-2">
-    <div class="glass-panel px-3 py-1.5 md:px-4 md:py-2 rounded-2xl pointer-events-auto flex items-center gap-2.5 md:gap-3 shadow-lg">
+<header id="app-header" class="fixed top-0 inset-x-0 z-10 p-1.5 md:p-4 pointer-events-none flex flex-col md:flex-row md:flex-wrap md:justify-between md:items-center gap-1 md:gap-2">
+    <div class="hidden md:flex glass-panel px-3 py-1.5 md:px-4 md:py-2 rounded-2xl pointer-events-auto items-center gap-2.5 md:gap-3 shadow-lg">
         <div class="w-8 h-8 md:w-10 md:h-10 shrink-0 rounded-xl bg-amber-500/20 border border-amber-400/50 flex items-center justify-center text-amber-400">
             <svg class="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
         </div>
@@ -54,18 +54,18 @@
         </div>
     </div>
 
-    <div class="glass-panel p-1 md:p-1.5 rounded-2xl pointer-events-auto flex items-center gap-1 shadow-lg">
-        <button id="mode-view" onclick="setMode('view')" class="flex-1 md:flex-none justify-center px-2 md:px-3 py-2 rounded-xl text-xs md:text-sm font-semibold transition flex items-center gap-1 md:gap-1.5 whitespace-nowrap bg-sky-600 text-white"><span>🎥</span> استعراض</button>
-        <button id="mode-mount" onclick="setMode('mount')" class="flex-1 md:flex-none justify-center px-2 md:px-3 py-2 rounded-xl text-xs md:text-sm font-semibold transition flex items-center gap-1 md:gap-1.5 whitespace-nowrap text-slate-300 hover:bg-slate-800"><span>🔧</span> تركيب القواطع</button>
-        <button id="mode-wire" onclick="setMode('wire')" class="flex-1 md:flex-none justify-center px-2 md:px-3 py-2 rounded-xl text-xs md:text-sm font-semibold transition flex items-center gap-1 md:gap-1.5 whitespace-nowrap text-slate-300 hover:bg-slate-800"><span>🔌</span> توصيل الأسلاك</button>
+    <div class="glass-panel p-0.5 md:p-1.5 rounded-2xl pointer-events-auto flex items-center gap-1 shadow-lg">
+        <button id="mode-view" onclick="setMode('view')" class="flex-1 md:flex-none justify-center px-2 md:px-3 py-1.5 md:py-2 rounded-xl text-xs md:text-sm font-semibold transition flex items-center gap-1 md:gap-1.5 whitespace-nowrap bg-sky-600 text-white"><span>🎥</span> استعراض</button>
+        <button id="mode-mount" onclick="setMode('mount')" class="flex-1 md:flex-none justify-center px-2 md:px-3 py-1.5 md:py-2 rounded-xl text-xs md:text-sm font-semibold transition flex items-center gap-1 md:gap-1.5 whitespace-nowrap text-slate-300 hover:bg-slate-800"><span>🔧</span> تركيب القواطع</button>
+        <button id="mode-wire" onclick="setMode('wire')" class="flex-1 md:flex-none justify-center px-2 md:px-3 py-1.5 md:py-2 rounded-xl text-xs md:text-sm font-semibold transition flex items-center gap-1 md:gap-1.5 whitespace-nowrap text-slate-300 hover:bg-slate-800"><span>🔌</span> توصيل الأسلاك</button>
     </div>
 
-    <div class="glass-panel p-1 md:p-1.5 rounded-2xl pointer-events-auto flex items-center gap-1.5 md:gap-2 shadow-lg overflow-x-auto no-scrollbar">
-        <button onclick="loadReference()" title="يبني الحل النموذجي تلقائياً" class="shrink-0 whitespace-nowrap px-2.5 md:px-3 py-2 rounded-xl text-xs md:text-sm font-bold bg-indigo-500/20 hover:bg-indigo-500/40 text-indigo-200 border border-indigo-500/30 transition">🎓 الحل النموذجي</button>
-        <button id="btn-test" onclick="testSystem()" class="shrink-0 whitespace-nowrap px-3 md:px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition flex items-center gap-1.5 md:gap-2 shadow-md"><span>⚡</span> فحص المنظومة</button>
-        <button onclick="resetCamera()" title="إعادة توسيط الكاميرا" class="shrink-0 p-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/40 text-sky-300 border border-sky-500/30 transition">🎯</button>
-        <button onclick="resetAll()" title="إعادة ضبط الطبلون" class="shrink-0 p-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/40 text-rose-300 border border-rose-500/30 transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+    <div class="glass-panel p-0.5 md:p-1.5 rounded-2xl pointer-events-auto flex items-center gap-1 md:gap-2 shadow-lg overflow-x-auto no-scrollbar">
+        <button onclick="loadReference()" title="يبني الحل النموذجي تلقائياً" class="shrink-0 whitespace-nowrap px-2 md:px-3 py-1.5 md:py-2 rounded-xl text-[11px] md:text-sm font-bold bg-indigo-500/20 hover:bg-indigo-500/40 text-indigo-200 border border-indigo-500/30 transition">🎓 الحل النموذجي</button>
+        <button id="btn-test" onclick="testSystem()" class="shrink-0 whitespace-nowrap px-2 md:px-4 py-1.5 md:py-2 rounded-xl text-[11px] md:text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition flex items-center gap-1.5 md:gap-2 shadow-md"><span>⚡</span> فحص المنظومة</button>
+        <button onclick="resetCamera()" title="إعادة توسيط الكاميرا" class="shrink-0 p-1.5 md:p-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/40 text-sky-300 border border-sky-500/30 transition">🎯</button>
+        <button onclick="resetAll()" title="إعادة ضبط الطبلون" class="shrink-0 p-1.5 md:p-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/40 text-rose-300 border border-rose-500/30 transition">
+            <svg class="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
         </button>
     </div>
 </header>
@@ -1084,8 +1084,7 @@ function setupEvents() {
     dom.addEventListener('touchmove', e => {
         if (e.touches.length === 1 && isDragging) {
             const dx = e.touches[0].clientX - previousMousePosition.x, dy = e.touches[0].clientY - previousMousePosition.y;
-            cameraAngle.theta = Math.max(-1.35, Math.min(1.35, cameraAngle.theta - dx * 0.007));
-            cameraAngle.phi = Math.max(0.25, Math.min(Math.PI - 0.25, cameraAngle.phi - dy * 0.007)); updateCameraPosition();
+            panCamera(dx, dy);
             previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
         } else if (e.touches.length === 2 && isPanning) {
             const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
@@ -1162,7 +1161,7 @@ function applyViewOffset() {
 function setMode(mode, quiet) {
     currentMode = mode; selectedTerminal = null; hoverSlot = null; if (highlightRing) highlightRing.visible = false;
     ['view', 'mount', 'wire'].forEach(m => {
-        document.getElementById('mode-' + m).className = 'flex-1 md:flex-none justify-center px-2 md:px-3 py-2 rounded-xl text-xs md:text-sm font-semibold transition flex items-center gap-1 md:gap-1.5 whitespace-nowrap ' + (m === mode ? 'bg-sky-600 text-white shadow' : 'text-slate-300 hover:bg-slate-800');
+        document.getElementById('mode-' + m).className = 'flex-1 md:flex-none justify-center px-2 md:px-3 py-1.5 md:py-2 rounded-xl text-xs md:text-sm font-semibold transition flex items-center gap-1 md:gap-1.5 whitespace-nowrap ' + (m === mode ? 'bg-sky-600 text-white shadow' : 'text-slate-300 hover:bg-slate-800');
     });
     document.getElementById('panel-components').classList.toggle('panel-hidden', mode !== 'mount');
     document.getElementById('panel-wiring').classList.toggle('panel-hidden', mode !== 'wire');
