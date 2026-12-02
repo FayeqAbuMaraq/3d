@@ -2,1679 +2,1192 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>محاكي تركيب طبلون الطاقة الشمسية ثلاثي الأبعاد</title>
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Three.js -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <!-- Tone.js للمؤثرات الصوتية -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
-    <!-- Google Fonts: Cairo -->
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-    
     <style>
-        body {
-            font-family: 'Cairo', sans-serif;
-            margin: 0;
-            overflow: hidden;
-            background-color: #0f172a;
-            user-select: none;
-        }
-        #canvas-container {
-            position: fixed; left: 0; top: 0;
-            width: 100vw;
-            height: 100vh;
-            display: block;
-            cursor: grab;
-        }
-        #canvas-container:active {
-            cursor: grabbing;
-        }
-        html, body { overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
-        body { touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
-        #canvas-container, #canvas-container canvas { touch-action: none; display: block; }
-        ::-webkit-scrollbar {
-            width: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: rgba(15, 23, 42, 0.5);
-        }
-        ::-webkit-scrollbar-thumb {
-            background: rgba(56, 189, 248, 0.5);
-            border-radius: 3px;
-        }
-        .glass-panel {
-            background: rgba(15, 23, 42, 0.85);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-        /* ===== وضع الهاتف: اللوحات تظهر كشريط سفلي بدل تغطية الطبلون ===== */
-        @media (max-width: 767px) {
-            #panel-components, #panel-wiring {
-                left: 0 !important;
-                right: 0 !important;
-                top: auto !important;
-                bottom: 0 !important;
-                width: 100% !important;
-                max-height: 38vh;
-                overflow-y: auto;
-                border-radius: 1.25rem 1.25rem 0 0 !important;
-                padding: 0.75rem !important;
-                transform: none !important;
-            }
-            #panel-components.translate-x-full,
-            #panel-wiring.translate-x-full {
-                transform: translateY(110%) !important;
-            }
-            #panel-components { max-height: 36vh; }
-            .sheet-handle { display:block !important; }
-            #mode-view, #mode-mount, #mode-wire { padding: .5rem .55rem !important; font-size: 11px !important; white-space: nowrap; }
-            .collapsed { max-height: 40px !important; height: 40px !important; overflow: hidden !important; }
-            #panel-components { overflow: hidden !important; }
-            #panel-components > div.flex-1 { display:flex !important; flex-direction:column; gap:.4rem; overflow-y:auto !important; overflow-x:hidden !important; min-height:0; padding-bottom:.25rem; overscroll-behavior:contain; touch-action:pan-y; -webkit-overflow-scrolling:touch; }
-            #panel-components > div:last-child { display:none; }
-            #panel-components .comp-card p { display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden; }
-            #panel-components > div.flex-1 > * { margin:0 !important; flex:0 0 auto; }
-            #panel-components .comp-card { width: 100%; }
-            header p { display:none; }
-            #btn-test .lbl { display:none; }
-        }
-        @media (orientation: landscape) and (max-height: 500px) {
-            #panel-components, #panel-wiring { left:auto !important; right:0 !important; top:0 !important; bottom:0 !important; width:46vw !important; max-height:none !important; height:100vh !important; overflow-y:auto; border-radius:1.25rem 0 0 1.25rem !important; transform:none !important; }
-            #panel-components.translate-x-full, #panel-wiring.translate-x-full { transform: translateX(110%) !important; }
-            body.sheet-open footer { display:none; }
-            header p { display:none; }
-            #btn-test .lbl { display:none; }
-        }
-        .sheet-handle { display:none; width:44px; height:5px; border-radius:3px; background:#64748b; margin:0 auto .5rem; flex-shrink:0; }
-        .guide-next { outline:2px solid #fbbf24; animation: gpulse 1.2s infinite; }
-        @keyframes gpulse { 50% { outline-color: transparent; } }
-        @media (max-width:0px) {
-            body.sheet-open footer { display: none; }
-            body.sheet-open #toast-box { bottom: calc(var(--sheet-h, 0px) + 8px) !important; }
-        }
+        body { font-family: 'Cairo', sans-serif; margin: 0; overflow: hidden; background-color: #0f172a; user-select: none; }
+        #canvas-container { width: 100vw; height: 100vh; display: block; cursor: grab; }
+        #canvas-container:active { cursor: grabbing; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.5); }
+        ::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.5); border-radius: 3px; }
+        .glass-panel { background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1); }
+        #tip { position: fixed; z-index: 40; pointer-events: none; display: none; padding: 4px 10px; border-radius: 10px;
+               background: rgba(2,6,23,.92); border: 1px solid rgba(56,189,248,.5); font-size: 12px; font-weight: 700; color: #e2e8f0; }
     </style>
 </head>
 <body class="text-slate-100">
 
-    <!-- حاوية المشهد ثلاثي الأبعاد -->
-    <div id="canvas-container"></div>
+<div id="canvas-container"></div>
+<div id="tip"></div>
 
-    <!-- الشريط العلوي: العنوان والحالة -->
-    <header class="fixed top-0 left-0 right-0 z-10 p-3 md:p-4 pointer-events-none flex flex-wrap justify-between items-center gap-2">
-        <div class="glass-panel px-4 py-2 rounded-2xl pointer-events-auto flex items-center gap-3 shadow-lg">
-            <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/50 flex items-center justify-center text-amber-400">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-            </div>
-            <div>
-                <h1 class="text-base md:text-lg font-bold text-white leading-tight">محاكي طبلون الطاقة الشمسية 3D</h1>
-                <p class="text-xs text-slate-400">ركّب القواطع، وصّل الأسلاك، وشغّل المنظومة والمنزل</p>
-            </div>
+<header class="fixed top-0 left-0 right-0 z-10 p-3 md:p-4 pointer-events-none flex flex-wrap justify-between items-center gap-2">
+    <div class="glass-panel px-4 py-2 rounded-2xl pointer-events-auto flex items-center gap-3 shadow-lg">
+        <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/50 flex items-center justify-center text-amber-400">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
         </div>
-
-        <!-- أزرار التحكم بالوضع -->
-        <div class="glass-panel p-1.5 rounded-2xl pointer-events-auto flex items-center gap-1 shadow-lg">
-            <button id="mode-view" onclick="setMode('view')" class="px-3 py-2 rounded-xl text-xs md:text-sm font-semibold transition flex items-center gap-1.5 bg-sky-600 text-white">
-                <span>🎥</span><span class="lbl"> استعراض</span>
-            </button>
-            <button id="mode-mount" onclick="setMode('mount')" class="px-3 py-2 rounded-xl text-xs md:text-sm font-semibold transition flex items-center gap-1.5 text-slate-300 hover:bg-slate-800">
-                <span>🔧</span><span class="lbl"> تركيب القواطع</span>
-            </button>
-            <button id="mode-wire" onclick="setMode('wire')" class="px-3 py-2 rounded-xl text-xs md:text-sm font-semibold transition flex items-center gap-1.5 text-slate-300 hover:bg-slate-800">
-                <span>🔌</span><span class="lbl"> توصيل الأسلاك</span>
-            </button>
+        <div>
+            <h1 class="text-base md:text-lg font-bold text-white leading-tight">محاكي طبلون الطاقة الشمسية 3D</h1>
+            <p class="text-xs text-slate-400">ركّب القواطع، وصّل الأسلاك، والمحاكاة تعمل لحظياً</p>
         </div>
+    </div>
 
-        <!-- زر التشغيل والاختبار -->
-        <div class="glass-panel p-1.5 rounded-2xl pointer-events-auto flex items-center gap-2 shadow-lg">
-            <button id="btn-test" onclick="testSystem()" class="px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition flex items-center gap-2 shadow-md">
-                <span>⚡</span><span class="lbl"> فحص وتشغيل المنظومة</span>
-            </button>
-            <button id="btn-guide" onclick="toggleGuide()" title="وضع إرشادي" class="p-2 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/30 transition">🎓</button>
-            <button onclick="undoMount()" title="تراجع عن آخر قاطع" class="p-2 rounded-xl bg-slate-500/20 text-slate-200 border border-slate-500/30 transition">↩️</button>
-            <button id="btn-mute" onclick="toggleMute()" title="كتم الصوت" class="p-2 rounded-xl bg-slate-500/20 text-slate-200 border border-slate-500/30 transition">🔊</button>
-            <button onclick="resetCamera()" title="إعادة توسيط الكاميرا" class="p-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/40 text-sky-300 border border-sky-500/30 transition">
-                🎯
-            </button>
-            <button onclick="resetAll()" title="إعادة ضبط الطبلون" class="p-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/40 text-rose-300 border border-rose-500/30 transition">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-            </button>
-        </div>
-    </header>
+    <div class="glass-panel p-1.5 rounded-2xl pointer-events-auto flex items-center gap-1 shadow-lg">
+        <button id="mode-view" onclick="setMode('view')" class="px-3 py-2 rounded-xl text-xs md:text-sm font-semibold transition flex items-center gap-1.5 bg-sky-600 text-white"><span>🎥</span> استعراض</button>
+        <button id="mode-mount" onclick="setMode('mount')" class="px-3 py-2 rounded-xl text-xs md:text-sm font-semibold transition flex items-center gap-1.5 text-slate-300 hover:bg-slate-800"><span>🔧</span> تركيب القواطع</button>
+        <button id="mode-wire" onclick="setMode('wire')" class="px-3 py-2 rounded-xl text-xs md:text-sm font-semibold transition flex items-center gap-1.5 text-slate-300 hover:bg-slate-800"><span>🔌</span> توصيل الأسلاك</button>
+    </div>
 
-    <!-- القائمة الجانبية: مكتبة المكونات -->
-    <aside id="panel-components" class="fixed right-4 top-24 bottom-20 w-72 md:w-80 glass-panel rounded-2xl p-4 z-10 flex flex-col gap-2.5 transition-transform duration-300 translate-x-full shadow-2xl">
-        <div class="sheet-handle" onclick="toggleSheet()"></div>
-        <div class="flex justify-between items-center border-b border-slate-700 pb-2">
-            <h2 class="font-bold text-sm text-sky-400">📦 مكونات الطبلون الصناعية</h2>
-            <span class="text-[11px] text-slate-400">اختر ثم انقر على السكة</span>
-        </div>
-        
-        <div class="flex-1 overflow-y-auto space-y-2 pr-1">
-            <div class="text-[11px] font-bold text-amber-400/90 px-1 pt-1">☀️ قسم الحماية DC والطاقة الشمسية</div>
-            
-            <div onclick="selectComponentType('DC_PV')" id="comp-DC_PV" class="comp-card cursor-pointer p-2.5 rounded-xl border border-slate-700 bg-slate-800/60 hover:border-sky-400 transition">
-                <div class="flex items-center justify-between">
-                    <span class="font-bold text-xs text-white">قاطع ألواح DC MCB</span>
-                    <span class="px-1.5 py-0.5 text-[10px] rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">2P - 1000V</span>
-                </div>
-                <p class="text-[11px] text-slate-400 mt-0.5">فصل وحماية التيار المستمر القادم من الألواح.</p>
-            </div>
-
-            <div onclick="selectComponentType('SPD')" id="comp-SPD" class="comp-card cursor-pointer p-2.5 rounded-xl border border-slate-700 bg-slate-800/60 hover:border-sky-400 transition">
-                <div class="flex items-center justify-between">
-                    <span class="font-bold text-xs text-white">مانع صواعق DC SPD</span>
-                    <span class="px-1.5 py-0.5 text-[10px] rounded bg-rose-500/20 text-rose-300 border border-rose-500/30">Surge 40kA</span>
-                </div>
-                <p class="text-[11px] text-slate-400 mt-0.5">تفريغ الصواعق والجهد الزائد إلى الأرضي.</p>
-            </div>
-
-            <div class="text-[11px] font-bold text-sky-400/90 px-1 pt-2">⚡ قسم التحكم والحماية AC</div>
-
-            <div onclick="selectComponentType('RCCB')" id="comp-RCCB" class="comp-card cursor-pointer p-2.5 rounded-xl border border-slate-700 bg-slate-800/60 hover:border-sky-400 transition">
-                <div class="flex items-center justify-between">
-                    <span class="font-bold text-xs text-white">قاطع أمان حياة (RCCB)</span>
-                    <span class="px-1.5 py-0.5 text-[10px] rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">40A - 30mA</span>
-                </div>
-                <p class="text-[11px] text-slate-400 mt-0.5">حماية الأشخاص من الصعق والتسريب الأرضي (مع زر Test).</p>
-            </div>
-
-            <div onclick="selectComponentType('MCB_1P')" id="comp-MCB_1P" class="comp-card cursor-pointer p-2.5 rounded-xl border border-slate-700 bg-slate-800/60 hover:border-sky-400 transition">
-                <div class="flex items-center justify-between">
-                    <span class="font-bold text-xs text-white">قاطع فرعي (1P MCB)</span>
-                    <span class="px-1.5 py-0.5 text-[10px] rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">1P - C16A</span>
-                </div>
-                <p class="text-[11px] text-slate-400 mt-0.5">قاطع أحادي لحماية الخطوط الفرعية وتغذية المنزل.</p>
-            </div>
-
-            <div onclick="selectComponentType('PILOT_LAMP')" id="comp-PILOT_LAMP" class="comp-card cursor-pointer p-2.5 rounded-xl border border-slate-700 bg-slate-800/60 hover:border-sky-400 transition">
-                <div class="flex items-center justify-between">
-                    <span class="font-bold text-xs text-white">لمبة فحص (Pilot Lamp)</span>
-                    <span class="px-1.5 py-0.5 text-[10px] rounded bg-lime-500/20 text-lime-300 border border-lime-500/30">LED 220V</span>
-                </div>
-                <p class="text-[11px] text-slate-400 mt-0.5">مؤشر ضوئي لبيان وجود التيار الكهربائي في الطبلون.</p>
-            </div>
-        </div>
-
-        <div class="p-2 rounded-xl bg-slate-900/90 border border-slate-700/80 text-[11px] text-slate-300">
-            💡 <span class="text-amber-400 font-semibold">ملاحظة:</span> في وضع "استعراض"، انقر على ذراع أي قاطع لرفعه (ON) أو إنزاله (OFF)!
-        </div>
-    </aside>
-
-    <!-- القائمة الجانبية: أدوات التوصيل -->
-    <aside id="panel-wiring" class="fixed right-4 top-24 w-72 glass-panel rounded-2xl p-4 z-10 flex flex-col gap-3 transition-transform duration-300 translate-x-full shadow-2xl">
-        <div class="sheet-handle" onclick="toggleSheet()"></div>
-        <div class="border-b border-slate-700 pb-2">
-            <h2 class="font-bold text-sm text-amber-400">🔌 اختيار لون السلك</h2>
-            <p class="text-xs text-slate-400">انقر على نقطة توصيل (برغي) ثم انقر على الأخرى</p>
-        </div>
-
-        <div class="grid grid-cols-3 gap-2">
-            <button onclick="selectWireColor('#ef4444', 'موجب / حار (L / +)')" id="wire-red" class="wire-btn p-2.5 rounded-xl border-2 border-white bg-red-600/30 flex flex-col items-center gap-1 transition">
-                <span class="w-4 h-4 rounded-full bg-red-500 shadow"></span>
-                <span class="text-[11px] font-bold">حار / موجب</span>
-            </button>
-            <button onclick="selectWireColor('#3b82f6', 'بارد / سالب (N / -)')" id="wire-blue" class="wire-btn p-2.5 rounded-xl border border-slate-700 bg-blue-600/20 flex flex-col items-center gap-1 transition">
-                <span class="w-4 h-4 rounded-full bg-blue-500 shadow"></span>
-                <span class="text-[11px] font-bold">بارد / سالب</span>
-            </button>
-            <button onclick="selectWireColor('#22c55e', 'أرضي (PE / GND)')" id="wire-green" class="wire-btn p-2.5 rounded-xl border border-slate-700 bg-green-600/20 flex flex-col items-center gap-1 transition">
-                <span class="w-4 h-4 rounded-full bg-green-500 shadow"></span>
-                <span class="text-[11px] font-bold">أرضي</span>
-            </button>
-        </div>
-
-        <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-700/80 space-y-1.5 text-[11px]">
-            <h3 class="font-bold text-slate-200">📋 مخطط التوصيل الاحترافي:</h3>
-            <ul class="space-y-1 text-slate-400 list-disc list-inside">
-                <li><span class="text-amber-300">PV:</span> الألواح ➔ قاطع DC ➔ مانع الصواعق + الإنفرتر.</li>
-                <li><span class="text-emerald-300">أمان الحياة:</span> مخرج الإنفرتر AC ➔ أمان الحياة (RCCB).</li>
-                <li><span class="text-cyan-300">المنزل ولمبة التست:</span> مخرج أمان الحياة ➔ القاطع الفرعي ➔ أحمال المنزل.</li>
-            </ul>
-        </div>
-
-        <button onclick="undoLastWire()" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-600 transition">
-            ↩️ تراجع عن آخر سلك
+    <div class="glass-panel p-1.5 rounded-2xl pointer-events-auto flex items-center gap-2 shadow-lg">
+        <button id="btn-sun" onclick="toggleSun()" title="نهار / ليل" class="px-3 py-2 rounded-xl text-xs md:text-sm font-bold bg-amber-500/20 hover:bg-amber-500/40 text-amber-300 border border-amber-500/30 transition">☀️ نهار</button>
+        <button onclick="loadReference()" title="يبني الحل النموذجي تلقائياً" class="px-3 py-2 rounded-xl text-xs md:text-sm font-bold bg-indigo-500/20 hover:bg-indigo-500/40 text-indigo-200 border border-indigo-500/30 transition">🎓 الحل النموذجي</button>
+        <button id="btn-test" onclick="testSystem()" class="px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition flex items-center gap-2 shadow-md"><span>⚡</span> فحص المنظومة</button>
+        <button onclick="resetCamera()" title="إعادة توسيط الكاميرا" class="p-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/40 text-sky-300 border border-sky-500/30 transition">🎯</button>
+        <button onclick="resetAll()" title="إعادة ضبط الطبلون" class="p-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/40 text-rose-300 border border-rose-500/30 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
         </button>
-    </aside>
+    </div>
+</header>
 
-    <div id="guide-banner" class="fixed top-20 left-1/2 -translate-x-1/2 z-20 glass-panel px-4 py-2 rounded-2xl border border-amber-500/40 text-xs md:text-sm font-semibold text-amber-200 hidden pointer-events-none text-center max-w-[92vw]"></div>
-
-    <!-- صندوق الرسائل والتنبيهات التفاعلي -->
-    <div id="toast-box" class="fixed bottom-16 left-1/2 -translate-x-1/2 z-20 pointer-events-none transition-all duration-300 opacity-0 translate-y-4">
-        <div id="toast-content" class="glass-panel px-5 py-3 rounded-2xl border border-sky-500/40 shadow-2xl flex items-center gap-3 text-sm font-semibold">
-            <span id="toast-icon">ℹ️</span>
-            <span id="toast-text">مرحباً بك في المحاكي!</span>
+<aside id="panel-components" class="fixed right-4 top-24 bottom-20 w-72 md:w-80 glass-panel rounded-2xl p-4 z-10 flex flex-col gap-2.5 transition-transform duration-300 translate-x-full shadow-2xl">
+    <div class="flex justify-between items-center border-b border-slate-700 pb-2">
+        <h2 class="font-bold text-sm text-sky-400">📦 مكونات الطبلون</h2>
+        <span class="text-[11px] text-slate-400">اختر ثم انقر خانة فارغة</span>
+    </div>
+    <div class="flex-1 overflow-y-auto space-y-2 pr-1">
+        <div class="text-[11px] font-bold text-amber-400/90 px-1 pt-1">☀️ قسم الحماية DC (السكة العلوية)</div>
+        <div onclick="selectComponentType('DC_PV')" id="comp-DC_PV" class="comp-card cursor-pointer p-2.5 rounded-xl border border-slate-700 bg-slate-800/60 hover:border-sky-400 transition">
+            <div class="flex items-center justify-between"><span class="font-bold text-xs text-white">قاطع ألواح DC MCB</span><span class="px-1.5 py-0.5 text-[10px] rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">2P - 1000V</span></div>
+            <p class="text-[11px] text-slate-400 mt-0.5">فصل وحماية قطبي الألواح (+/-) على التسلسل.</p>
+        </div>
+        <div onclick="selectComponentType('SPD')" id="comp-SPD" class="comp-card cursor-pointer p-2.5 rounded-xl border border-slate-700 bg-slate-800/60 hover:border-sky-400 transition">
+            <div class="flex items-center justify-between"><span class="font-bold text-xs text-white">مانع صواعق DC SPD</span><span class="px-1.5 py-0.5 text-[10px] rounded bg-rose-500/20 text-rose-300 border border-rose-500/30">40kA</span></div>
+            <p class="text-[11px] text-slate-400 mt-0.5">يوصَّل + و - على خط الـ DC، و PE إلى بارة التأريض.</p>
+        </div>
+        <div class="text-[11px] font-bold text-sky-400/90 px-1 pt-2">⚡ قسم التحكم والحماية AC (السكة السفلية)</div>
+        <div onclick="selectComponentType('RCCB')" id="comp-RCCB" class="comp-card cursor-pointer p-2.5 rounded-xl border border-slate-700 bg-slate-800/60 hover:border-sky-400 transition">
+            <div class="flex items-center justify-between"><span class="font-bold text-xs text-white">قاطع أمان حياة (RCCB)</span><span class="px-1.5 py-0.5 text-[10px] rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">40A - 30mA</span></div>
+            <p class="text-[11px] text-slate-400 mt-0.5">يفصل عند التسريب الأرضي. زر Test الأصفر يعمل فعلاً!</p>
+        </div>
+        <div onclick="selectComponentType('TIMER')" id="comp-TIMER" class="comp-card cursor-pointer p-2.5 rounded-xl border border-slate-700 bg-slate-800/60 hover:border-sky-400 transition">
+            <div class="flex items-center justify-between"><span class="font-bold text-xs text-white">مؤقت زمني (Timer)</span><span class="px-1.5 py-0.5 text-[10px] rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">Digital 220V</span></div>
+            <p class="text-[11px] text-slate-400 mt-0.5">L/N تغذية، و OUT خرج مفتاح. انقر شاشته لتبديل ON/OFF.</p>
+        </div>
+        <div onclick="selectComponentType('CONTACTOR')" id="comp-CONTACTOR" class="comp-card cursor-pointer p-2.5 rounded-xl border border-slate-700 bg-slate-800/60 hover:border-sky-400 transition">
+            <div class="flex items-center justify-between"><span class="font-bold text-xs text-white">كونتاكتور (Contactor)</span><span class="px-1.5 py-0.5 text-[10px] rounded bg-purple-500/20 text-purple-300 border border-purple-500/30">2P - 40A</span></div>
+            <p class="text-[11px] text-slate-400 mt-0.5">ملف A1/A2 يغلق أطراف القدرة L1→T1 و L2→T2.</p>
+        </div>
+        <div onclick="selectComponentType('MCB_1P')" id="comp-MCB_1P" class="comp-card cursor-pointer p-2.5 rounded-xl border border-slate-700 bg-slate-800/60 hover:border-sky-400 transition">
+            <div class="flex items-center justify-between"><span class="font-bold text-xs text-white">قاطع فرعي (1P MCB)</span><span class="px-1.5 py-0.5 text-[10px] rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">1P - C16A</span></div>
+            <p class="text-[11px] text-slate-400 mt-0.5">حماية خط تغذية المنزل من الحمل الزائد والقصر.</p>
+        </div>
+        <div onclick="selectComponentType('PILOT_LAMP')" id="comp-PILOT_LAMP" class="comp-card cursor-pointer p-2.5 rounded-xl border border-slate-700 bg-slate-800/60 hover:border-sky-400 transition">
+            <div class="flex items-center justify-between"><span class="font-bold text-xs text-white">لمبة فحص (Pilot Lamp)</span><span class="px-1.5 py-0.5 text-[10px] rounded bg-lime-500/20 text-lime-300 border border-lime-500/30">LED 220V</span></div>
+            <p class="text-[11px] text-slate-400 mt-0.5">X1 للحار و X2 للنيوترال، تضيء عند وجود جهد.</p>
         </div>
     </div>
+    <div class="p-2 rounded-xl bg-slate-900/90 border border-slate-700/80 text-[11px] text-slate-300">
+        💡 انقر خانة <span class="text-sky-300 font-semibold">فارغة</span> للتركيب، وانقر قاطعاً <span class="text-rose-300 font-semibold">مركّباً</span> لفكّه. في وضع الاستعراض انقر الذراع لتبديل ON/OFF (الأحمر = ON، الأخضر = OFF كما في القواطع الحقيقية).
+    </div>
+</aside>
 
-    <!-- شريط التعليمات السفلي -->
-    <footer class="fixed bottom-3 left-4 right-4 z-10 pointer-events-none flex justify-between items-center text-[11px] md:text-xs text-slate-400">
-        <div class="glass-panel px-3 py-1.5 rounded-xl pointer-events-auto md:hidden">👆 <span class="text-slate-200">إصبع:</span> تدوير | <span class="text-slate-200">إصبعين:</span> تحريك وزوم</div>
-        <div class="glass-panel px-3 py-1.5 rounded-xl pointer-events-auto hidden md:block">
-            🖱️ <span class="text-slate-200">زر أيسر:</span> تدوير | <span class="text-slate-200">زر أيمن / الأسهم:</span> تحريك حر | <span class="text-slate-200">عجلة الفأرة:</span> زوم مفتوح
-        </div>
-        <div id="status-indicator" class="glass-panel px-3 py-1.5 rounded-xl pointer-events-auto flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-slate-500" id="status-dot"></span>
-            <span id="status-label">حالة النظام: قيد التجميع</span>
-        </div>
-    </footer>
+<aside id="panel-wiring" class="fixed right-4 top-24 w-72 glass-panel rounded-2xl p-4 z-10 flex flex-col gap-3 transition-transform duration-300 translate-x-full shadow-2xl">
+    <div class="border-b border-slate-700 pb-2">
+        <h2 class="font-bold text-sm text-amber-400">🔌 توصيل الأسلاك</h2>
+        <p class="text-xs text-slate-400">انقر برغياً ثم الآخر. انقر سلكاً لحذفه. Esc للإلغاء.</p>
+    </div>
+    <div class="grid grid-cols-3 gap-2">
+        <button onclick="selectWireColor('#ef4444','حار / موجب')" id="wire-red" class="wire-btn p-2.5 rounded-xl border-2 border-white bg-red-600/30 flex flex-col items-center gap-1 transition"><span class="w-4 h-4 rounded-full bg-red-500 shadow"></span><span class="text-[11px] font-bold">حار / موجب</span></button>
+        <button onclick="selectWireColor('#3b82f6','بارد / سالب')" id="wire-blue" class="wire-btn p-2.5 rounded-xl border border-slate-700 bg-blue-600/20 flex flex-col items-center gap-1 transition"><span class="w-4 h-4 rounded-full bg-blue-500 shadow"></span><span class="text-[11px] font-bold">بارد / سالب</span></button>
+        <button onclick="selectWireColor('#22c55e','أرضي')" id="wire-green" class="wire-btn p-2.5 rounded-xl border border-slate-700 bg-green-600/20 flex flex-col items-center gap-1 transition"><span class="w-4 h-4 rounded-full bg-green-500 shadow"></span><span class="text-[11px] font-bold">أرضي</span></button>
+    </div>
+    <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-700/80 space-y-1.5 text-[11px]">
+        <h3 class="font-bold text-slate-200">📋 المخطط المقترح:</h3>
+        <ul class="space-y-1 text-slate-400 list-disc list-inside">
+            <li><span class="text-amber-300">DC:</span> PV+/PV- ➔ قاطع DC (IN) ➔ (OUT) إلى تغذية الإنفرتر + مانع الصواعق.</li>
+            <li><span class="text-green-300">الأرضي:</span> PE الخاص بمانع الصواعق ➔ بارة التأريض.</li>
+            <li><span class="text-emerald-300">AC:</span> مخرج الإنفرتر L/N ➔ RCCB (L/N علوي).</li>
+            <li><span class="text-purple-300">التحكم:</span> RCCB-L ➔ التايمر L ➔ خرج التايمر ➔ A1، و A2 ➔ بارة N.</li>
+            <li><span class="text-cyan-300">القدرة:</span> RCCB-L ➔ L1، ثم T1 ➔ القاطع الفرعي ➔ HOME L، و HOME N من بارة N.</li>
+        </ul>
+        <p class="text-slate-500">لا تعرف الحل؟ اضغط «🎓 الحل النموذجي» في الأعلى.</p>
+    </div>
+    <button onclick="undoLastWire()" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-600 transition">↩️ تراجع عن آخر سلك</button>
+</aside>
 
-    <!-- نافذة تقرير الفحص -->
-    <div id="report-modal" class="fixed inset-0 z-30 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4">
-        <div class="glass-panel max-w-md w-full rounded-3xl p-6 border border-slate-600 shadow-2xl transform transition-all">
-            <div class="flex items-center gap-3 mb-4">
-                <div id="report-icon" class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl bg-emerald-500/20 text-emerald-400">✅</div>
-                <div>
-                    <h3 id="report-title" class="text-lg font-bold text-white">نتيجة فحص الطبلون</h3>
-                    <p id="report-subtitle" class="text-xs text-slate-400">تقرير السلامة الكهربائية</p>
-                </div>
+<div id="toast-box" class="fixed bottom-16 left-1/2 -translate-x-1/2 z-20 pointer-events-none transition-all duration-300 opacity-0 translate-y-4">
+    <div id="toast-content" class="glass-panel px-5 py-3 rounded-2xl border border-sky-500/40 shadow-2xl flex items-center gap-3 text-sm font-semibold">
+        <span id="toast-icon">ℹ️</span><span id="toast-text">مرحباً بك في المحاكي!</span>
+    </div>
+</div>
+
+<footer class="fixed bottom-3 left-4 right-4 z-10 pointer-events-none flex justify-between items-center text-[11px] md:text-xs text-slate-400">
+    <div class="glass-panel px-3 py-1.5 rounded-xl pointer-events-auto">
+        🖱️ <span class="text-slate-200">أيسر:</span> تدوير | <span class="text-slate-200">أيمن / Shift / الأسهم:</span> تحريك | <span class="text-slate-200">العجلة:</span> زوم | <span class="text-slate-200">1 2 3:</span> الأوضاع
+    </div>
+    <div id="status-indicator" class="glass-panel px-3 py-1.5 rounded-xl pointer-events-auto flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-slate-500" id="status-dot"></span>
+        <span id="status-label">حالة النظام: قيد التجميع</span>
+    </div>
+</footer>
+
+<div id="report-modal" class="fixed inset-0 z-30 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="glass-panel max-w-lg w-full rounded-3xl p-6 border border-slate-600 shadow-2xl">
+        <div class="flex items-center gap-3 mb-4">
+            <div id="report-icon" class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl bg-emerald-500/20 text-emerald-400">✅</div>
+            <div>
+                <h3 id="report-title" class="text-lg font-bold text-white">نتيجة فحص الطبلون</h3>
+                <p id="report-subtitle" class="text-xs text-slate-400">تقرير السلامة الكهربائية</p>
             </div>
-            <div id="report-body" class="space-y-2 text-sm text-slate-300 bg-slate-900/80 p-4 rounded-2xl border border-slate-800 max-h-60 overflow-y-auto"></div>
-            <button onclick="closeReport()" class="mt-5 w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm transition">
-                حسناً، فهمت
-            </button>
         </div>
+        <div id="report-body" class="space-y-2 text-sm text-slate-300 bg-slate-900/80 p-4 rounded-2xl border border-slate-800 max-h-72 overflow-y-auto"></div>
+        <button onclick="closeReport()" class="mt-5 w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm transition">حسناً، فهمت</button>
     </div>
-
-    <script>
-        // ==========================================
-        // 1. إعداد الصوتيات باستخدام Tone.js
-        // ==========================================
-        let audioInitialized = false;
-        let clickSynth, snapSynth, successSynth;
-
-        function initAudio() {
-            if (audioInitialized) return;
-            try {
-                Tone.start();
-                clickSynth = new Tone.MembraneSynth({
-                    pitchDecay: 0.01,
-                    octaves: 2,
-                    envelope: { attack: 0.001, decay: 0.05, sustain: 0 }
-                }).toDestination();
-
-                snapSynth = new Tone.NoiseSynth({
-                    noise: { type: 'white' },
-                    envelope: { attack: 0.001, decay: 0.06, sustain: 0 }
-                }).toDestination();
-
-                successSynth = new Tone.PolySynth(Tone.Synth).toDestination();
-                audioInitialized = true;
-            } catch (e) {
-                console.warn("Audio init skipped:", e);
-            }
-        }
-
-        function playSnapSound() {
-            if (!audioInitialized) initAudio();
-            if (snapSynth) snapSynth.triggerAttackRelease("16n");
-            if (clickSynth) clickSynth.triggerAttackRelease("C3", "32n");
-        }
-
-        function playWireSound() {
-            if (!audioInitialized) initAudio();
-            if (clickSynth) clickSynth.triggerAttackRelease("G4", "32n");
-        }
-
-        function playResultSound(isSuccess) {
-            if (!audioInitialized) initAudio();
-            if (!successSynth) return;
-            if (isSuccess) {
-                successSynth.triggerAttackRelease(["C4", "E4", "G4", "B4"], "8n");
-            } else {
-                successSynth.triggerAttackRelease(["C2", "Db2"], "4n");
-            }
-        }
-
-        // ==========================================
-        // 2. المتغيرات العامة وحالة المحاكي
-        // ==========================================
-        let scene, camera, renderer, raycaster, mouse;
-        let currentMode = 'view';
-        let selectedComponentType = 'DC_PV';
-        let selectedWireColor = '#ef4444';
-        
-        const dinSlots = [];
-        const mountedBreakers = [];
-        const terminals = [];
-        const wires = [];
-        let selectedTerminal = null;
-        let highlightRing = null;
-
-        // التحكم بالكاميرا
-        let isDragging = false;
-        let isPanning = false;
-        let previousMousePosition = { x: 0, y: 0 };
-        let cameraAngle = { theta: 0, phi: Math.PI / 2.1 };
-        let cameraRadius = 23.5;
-        const cameraTarget = new THREE.Vector3(0, -0.2, 0);
-
-        // مراجع لمجسمات المنظومة الخارجية
-        let houseWindowsMat = null;
-        let houseLight = null;
-        let inverterScreenMat = null;
-
-        // ==========================================
-        // 3. تهيئة المشهد ثلاثي الأبعاد (Three.js)
-        // ==========================================
-        function init3D() {
-            const container = document.getElementById('canvas-container');
-            scene = new THREE.Scene();
-            scene.background = new THREE.Color(0x0b1120);
-            scene.fog = new THREE.FogExp2(0x0b1120, 0.012);
-
-            camera = new THREE.PerspectiveCamera(42, window.innerWidth / canvasH(), 0.1, 150);
-            updateCameraPosition();
-
-            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-            renderer.setSize(window.innerWidth, canvasH());
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-            renderer.shadowMap.enabled = true;
-            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-            container.appendChild(renderer.domElement);
-
-            // الإضاءة الاحترافية
-            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
-            scene.add(ambientLight);
-
-            const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
-            dirLight.position.set(10, 15, 18);
-            dirLight.castShadow = true;
-            dirLight.shadow.mapSize.width = 2048;
-            dirLight.shadow.mapSize.height = 2048;
-            const sc = dirLight.shadow.camera; sc.left=-24; sc.right=24; sc.top=16; sc.bottom=-16; sc.near=1; sc.far=70;
-            dirLight.shadow.bias = -0.0004;
-            scene.add(new THREE.HemisphereLight(0xbfd8ff, 0x0b1120, 0.3));
-            scene.add(dirLight);
-
-            const rimLight = new THREE.PointLight(0x38bdf8, 0.5, 45);
-            rimLight.position.set(-14, 8, 12);
-            scene.add(rimLight);
-
-            // بناء الطبلون، السكك، ونقاط التوصيل
-            buildEnclosure();
-            buildDinRailsAndSlots();
-            buildExternalBusbars();
-            buildSurroundingEcosystem();
-            scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-
-            // حلقة تحديد نقطة التوصيل المختارة
-            const ringGeo = new THREE.RingGeometry(0.18, 0.28, 32);
-            const ringMat = new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide });
-            highlightRing = new THREE.Mesh(ringGeo, ringMat);
-            highlightRing.visible = false;
-            scene.add(highlightRing);
-
-            raycaster = new THREE.Raycaster();
-            mouse = new THREE.Vector2();
-
-            setupEvents();
-        }
-
-        // ==========================================
-        // 4. بناء هيكل الطبلون والسكك (2 DIN Rails)
-        // ==========================================
-        function buildEnclosure() {
-            const group = new THREE.Group();
-
-            // جدار خلفي للورشة
-            const wallGeo = new THREE.PlaneGeometry(75, 45);
-            const wallMat = new THREE.MeshStandardMaterial({ map: noiseTex('#2a3547', 12, 7), roughness: 0.92 });
-            const wall = new THREE.Mesh(wallGeo, wallMat);
-            wall.position.z = -1.6;
-            wall.receiveShadow = true;
-            group.add(wall);
-
-            // الصندوق الرئيسي للطبلون (أوسع ليستوعب سكتين)
-            const boxWidth = 13.6;
-            const boxHeight = 11.4;
-            const boxDepth = 1.8;
-
-            const backPlate = new THREE.Mesh(
-                new THREE.BoxGeometry(boxWidth, boxHeight, 0.25),
-                new THREE.MeshStandardMaterial({ color: 0x9aa3ad, roughness: 0.45, metalness: 0.7 })
-            );
-            backPlate.position.z = -1.35;
-            backPlate.receiveShadow = true;
-            group.add(backPlate);
-
-            // الحواف الجانبية والعلوية والسفلية
-            const frameMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.35, metalness: 0.2 });
-            
-            const topWall = new THREE.Mesh(new THREE.BoxGeometry(boxWidth + 0.5, 0.45, boxDepth), frameMat);
-            topWall.position.set(0, boxHeight / 2 + 0.1, -0.6);
-            group.add(topWall);
-
-            const bottomWall = new THREE.Mesh(new THREE.BoxGeometry(boxWidth + 0.5, 0.45, boxDepth), frameMat);
-            bottomWall.position.set(0, -boxHeight / 2 - 0.1, -0.6);
-            group.add(bottomWall);
-
-            const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.45, boxHeight + 0.65, boxDepth), frameMat);
-            leftWall.position.set(-boxWidth / 2 - 0.1, 0, -0.6);
-            group.add(leftWall);
-
-            const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.45, boxHeight + 0.65, boxDepth), frameMat);
-            rightWall.position.set(boxWidth / 2 + 0.1, 0, -0.6);
-            group.add(rightWall);
-
-            // مجاري أسلاك بلاستيكية رمادية (Cable Ducts) بين السكك
-            const ductMat = stdMat(0x8b95a1, 0.6, 0.05);
-            const slotDark = stdMat(0x1f2937, 0.9, 0);
-            [-4.6, 0, 4.6].forEach(yPos => {
-                const duct = bevBox(12.2, 0.42, 0.55, 0.04, ductMat);
-                duct.position.set(0, yPos, -1.0);
-                group.add(duct);
-                for (let i = 0; i < 40; i++) {
-                    const sl = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.3, 0.03), slotDark);
-                    sl.position.set(-5.85 + i * 0.3, yPos, -0.71);
-                    group.add(sl);
-                }
-            });
-
-            // ملصق عنوان الطبلون
-            const labelTex = createTextTexture("SOLAR & AC DISTRIBUTION BOARD - 1000V DC / 230V AC", "#0f172a", "#38bdf8", 640, 64, 20);
-            const labelMesh = new THREE.Mesh(
-                new THREE.PlaneGeometry(7.2, 0.55),
-                new THREE.MeshBasicMaterial({ map: labelTex })
-            );
-            labelMesh.position.set(0, boxHeight / 2 + 0.1, 0.32);
-            group.add(labelMesh);
-
-            scene.add(group);
-        }
-
-        function buildDinRailsAndSlots() {
-            const railMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.85, roughness: 0.25 });
-            const slotGeo = new THREE.BoxGeometry(1.15, 2.3, 0.12);
-
-            // سكتان: علوية (y = 2.3) وسفلية (y = -2.3)
-            const railsY = [2.3, -2.3];
-            let globalSlotIndex = 0;
-
-            railsY.forEach((railY, rIdx) => {
-                const railWidth = 11.8;
-                const rail = new THREE.Mesh(new THREE.BoxGeometry(railWidth, 0.9, 0.2), railMat);
-                rail.position.set(0, railY, -1.12);
-                scene.add(rail);
-
-                // حواف سكة DIN
-                const lipTop = new THREE.Mesh(new THREE.BoxGeometry(railWidth, 0.12, 0.28), railMat);
-                lipTop.position.set(0, railY + 0.42, -1.06);
-                scene.add(lipTop);
-
-                const lipBottom = new THREE.Mesh(new THREE.BoxGeometry(railWidth, 0.12, 0.28), railMat);
-                lipBottom.position.set(0, railY - 0.42, -1.06);
-                scene.add(lipBottom);
-
-                // 8 خانات تركيب لكل سكة (المجموع 16 خانة)
-                const numSlots = 8;
-                const startX = -4.9;
-                const spacing = 1.4;
-
-                for (let i = 0; i < numSlots; i++) {
-                    const x = startX + i * spacing;
-                    const slotMat = new THREE.MeshBasicMaterial({
-                        color: 0x38bdf8,
-                        transparent: true,
-                        opacity: 0.0,
-                        depthWrite: false
-                    });
-                    const slotMesh = new THREE.Mesh(slotGeo, slotMat);
-                    slotMesh.position.set(x, railY, -0.95);
-                    slotMesh.userData = {
-                        isSlot: true,
-                        slotIndex: globalSlotIndex,
-                        railIndex: rIdx,
-                        x: x,
-                        y: railY,
-                        occupied: false
-                    };
-                    scene.add(slotMesh);
-                    dinSlots.push(slotMesh);
-                    globalSlotIndex++;
-                }
-            });
-        }
-
-        function buildExternalBusbars() {
-            // 1. مداخل الألواح الشمسية (يسار أعلى داخل الطبلون)
-            createTerminalGroup("PV_IN", "مدخل الألواح (PV)", -5.95, 3.6, [
-                { id: "PV_POS", label: "PV+", color: 0xef4444, dy: 0.35 },
-                { id: "PV_NEG", label: "PV-", color: 0x3b82f6, dy: -0.35 }
-            ]);
-
-            // 2. مخرج الطاقة الشمسية إلى الإنفرتر (يسار وسط داخل الطبلون)
-            createTerminalGroup("INV_DC", "تغذية الإنفرتر DC", -5.95, 0.0, [
-                { id: "INV_PV_POS", label: "DC+", color: 0xef4444, dy: 0.35 },
-                { id: "INV_PV_NEG", label: "DC-", color: 0x3b82f6, dy: -0.35 }
-            ]);
-
-            // 3. بارة التأريض (يسار أسفل)
-            createTerminalGroup("GND_BAR", "بارة التأريض (PE)", -5.95, -3.5, [
-                { id: "GND_1", label: "PE1", color: 0x22c55e, dy: 0.35 },
-                { id: "GND_2", label: "PE2", color: 0x22c55e, dy: -0.35 }
-            ]);
-
-            // 4. قادم AC من الإنفرتر (يمين أعلى)
-            createTerminalGroup("INV_AC", "مخرج الإنفرتر 220V", 5.95, 3.6, [
-                { id: "AC_IN_L", label: "L-IN", color: 0xef4444, dy: 0.35 },
-                { id: "AC_IN_N", label: "N-IN", color: 0x3b82f6, dy: -0.35 }
-            ]);
-
-            // 5. مخرج الأحمال إلى المنزل (يمين أسفل)
-            createTerminalGroup("HOME_OUT", "مخرج أحمال المنزل", 5.95, -3.5, [
-                { id: "HOME_L", label: "L-OUT", color: 0xef4444, dy: 0.35 },
-                { id: "HOME_N", label: "N-OUT", color: 0x3b82f6, dy: -0.35 }
-            ]);
-        }
-
-        function createTerminalGroup(groupId, title, x, y, pins) {
-            const baseMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 });
-            const base = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.45, 0.45), baseMat);
-            base.position.set(x, y, -0.9);
-            scene.add(base);
-
-            const tex = createTextTexture(title, "#0f172a", "#f8fafc", 256, 48, 18);
-            const label = new THREE.Mesh(
-                new THREE.PlaneGeometry(1.75, 0.34),
-                new THREE.MeshBasicMaterial({ map: tex })
-            );
-            label.position.set(x, y + 0.92, -0.65);
-            scene.add(label);
-
-            pins.forEach(pin => {
-                const termMesh = createScrewTerminal(x, y + pin.dy, -0.62, pin.id, pin.label, pin.color);
-                scene.add(termMesh);
-                terminals.push(termMesh);
-            });
-        }
-
-        // ==========================================
-        // 4.5 بناء المجسمات المحيطة (ألواح، بطاريات، إنفرتر، منزل)
-        // ==========================================
-        function stdMat(c, r = 0.5, m = 0.1) { return new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m }); }
-        function glossMat(c, r = 0.3, cc = 0.6) { return new THREE.MeshPhysicalMaterial({ color: c, roughness: r, metalness: 0.05, clearcoat: cc, clearcoatRoughness: 0.25 }); }
-        function bevBox(w, h, d, r, mat) {
-            const sh = new THREE.Shape(), x = -w / 2, y = -h / 2;
-            sh.moveTo(x + r, y); sh.lineTo(x + w - r, y); sh.quadraticCurveTo(x + w, y, x + w, y + r);
-            sh.lineTo(x + w, y + h - r); sh.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-            sh.lineTo(x + r, y + h); sh.quadraticCurveTo(x, y + h, x, y + h - r);
-            sh.lineTo(x, y + r); sh.quadraticCurveTo(x, y, x + r, y);
-            const g = new THREE.ExtrudeGeometry(sh, { depth: d, bevelEnabled: true, bevelSize: r * 0.3, bevelThickness: r * 0.3, bevelSegments: 2, curveSegments: 6 });
-            g.translate(0, 0, -d / 2);
-            return new THREE.Mesh(g, mat);
-        }
-        function noiseTex(base, rx, ry) {
-            const c = document.createElement('canvas'); c.width = c.height = 256;
-            const x = c.getContext('2d'); x.fillStyle = base; x.fillRect(0, 0, 256, 256);
-            for (let i = 0; i < 22000; i++) {
-                x.fillStyle = Math.random() < 0.5 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.07)';
-                x.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
-            }
-            const t = new THREE.CanvasTexture(c);
-            t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry);
-             t.anisotropy = 8;
-            return t;
-        }
-        function addTo(g, mesh, x, y, z) { mesh.position.set(x, y, z); g.add(mesh); return mesh; }
-        function labelPlane(text, w, fg, tw = 320) {
-            return new THREE.Mesh(new THREE.PlaneGeometry(w, 0.42),
-                new THREE.MeshBasicMaterial({ map: createTextTexture(text, "#0f172a", fg, tw, 48, 22) }));
-        }
-
-        function buildSurroundingEcosystem() {
-            const eco = new THREE.Group();
-
-            // ===== الألواح الشمسية =====
-            const stand = new THREE.Group();
-            stand.position.set(-10.8, 3.3, -0.5);
-            stand.rotation.y = 0.2;
-            const tilt = new THREE.Group();
-            tilt.rotation.x = -0.5;
-            stand.add(tilt);
-            const pvTex = createSolarPanelTexture();
-            [-1.15, 1.15].forEach(px => {
-                addTo(tilt, bevBox(2.2, 3.0, 0.12, 0.05, stdMat(0xc3cad3, 0.3, 0.9)), px, 0, 0);
-                const gl = new THREE.Mesh(new THREE.PlaneGeometry(2.04, 2.84), new THREE.MeshPhysicalMaterial({ map: pvTex, roughness: 0.15, metalness: 0.3, clearcoat: 1, clearcoatRoughness: 0.05 }));
-                addTo(tilt, gl, px, 0, 0.075);
-            });
-            [-1.0, 1.0].forEach(y => addTo(tilt, new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.12, 0.1), stdMat(0x94a3b8, 0.35, 0.9)), 0, y, -0.12));
-            // قاعدة التثبيت (سطح) وأرجل
-            addTo(stand, bevBox(5.4, 0.22, 2.2, 0.05, stdMat(0x64748b, 0.6, 0.5)), 0, -1.75, 0.1);
-            [-2.0, 2.0].forEach(px => {
-                const leg = addTo(stand, new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.5, 0.1), stdMat(0x94a3b8, 0.35, 0.9)), px, -1.0, -0.55);
-                leg.rotation.x = 0.25;
-            });
-            addTo(stand, labelPlane("☀️ الألواح الشمسية (PV Array)", 3.2, "#38bdf8"), 0, 2.55, 0.5);
-            eco.add(stand);
-            drawStaticVisualCable([new THREE.Vector3(-8.8, 3.4, -0.8), new THREE.Vector3(-7.4, 3.9, -0.7), new THREE.Vector3(-6.3, 3.95, -0.7)], 0xef4444);
-            drawStaticVisualCable([new THREE.Vector3(-8.8, 3.0, -0.8), new THREE.Vector3(-7.4, 3.3, -0.7), new THREE.Vector3(-6.3, 3.25, -0.7)], 0x3b82f6);
-
-            // ===== البطاريات =====
-            const bat = new THREE.Group();
-            bat.position.set(10.6, -1.6, -0.6);
-            bat.rotation.y = -0.22;
-            bat.scale.setScalar(0.75);
-            addTo(bat, bevBox(4.6, 0.2, 1.8, 0.05, stdMat(0x64748b, 0.5, 0.6)), 0, -1.35, 0);
-            for (let i = 0; i < 2; i++) {
-                const bx = (i - 0.5) * 1.95;
-                addTo(bat, bevBox(1.75, 2.5, 1.35, 0.08, stdMat(0x2b3138, 0.45, 0.3)), bx, 0, 0);
-                addTo(bat, bevBox(1.78, 0.28, 1.38, 0.05, glossMat(0x0284c7, 0.3, 0.5)), bx, 1.3, 0);
-                addTo(bat, bevBox(1.5, 2.0, 0.05, 0.04, stdMat(0x3a424b, 0.35, 0.5)), bx, -0.05, 0.69);
-                for (let k = 0; k < 4; k++) addTo(bat, new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.08, 0.03),
-                    new THREE.MeshStandardMaterial({ color: 0x16a34a, emissive: 0x22c55e, emissiveIntensity: 0.9 })), bx - 0.4 + k * 0.27, 0.75, 0.73);
-                addTo(bat, new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.34, 0.03),
-                    new THREE.MeshStandardMaterial({ color: 0x0f766e, emissive: 0x14b8a6, emissiveIntensity: 0.5 })), bx, 0.25, 0.73);
-                addTo(bat, new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.09, 0.16), stdMat(0x111827, 0.5, 0.4)), bx, -0.7, 0.8);
-                (i === 0 ? [[0xef4444, -0.45], [0x3b82f6, 0.45]] : [[0x3b82f6, -0.45], [0xef4444, 0.45]]).forEach(([c, dx]) => {
-                    addTo(bat, new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.25, 20), stdMat(c, 0.35, 0.2)), bx + dx, 1.52, 0.3);
-                    addTo(bat, new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.07, 6), stdMat(0xcbd5e1, 0.2, 1)), bx + dx, 1.66, 0.3);
-                });
-            }
-            addTo(bat, labelPlane("🔋 بنك البطاريات 48V LiFePO4", 4.2, "#4ade80", 340), 0, -1.95, 0.2);
-            eco.add(bat);
-            // توصيل البطاريات: على التوازي ببعض، ثم إلى أطراف البطارية أسفل الإنفرتر
-            drawStaticVisualCable([new THREE.Vector3(9.51, -0.3, -0.61), new THREE.Vector3(9.75, 0.05, -0.1), new THREE.Vector3(10.5, 0.22, 0.12), new THREE.Vector3(11.3, 0.05, -0.05), new THREE.Vector3(11.59, -0.3, -0.15)], 0xef4444); // + بين البطاريتين
-            drawStaticVisualCable([new THREE.Vector3(10.17, -0.3, -0.47), new THREE.Vector3(10.55, -0.08, -0.4), new THREE.Vector3(10.94, -0.3, -0.29)], 0x3b82f6); // - بين البطاريتين
-            drawStaticVisualCable([new THREE.Vector3(9.51, -0.3, -0.61), new THREE.Vector3(9.45, 0.2, -0.68), new THREE.Vector3(9.6, 0.62, -0.72)], 0xef4444); // + إلى الإنفرتر
-            drawStaticVisualCable([new THREE.Vector3(10.17, -0.3, -0.47), new THREE.Vector3(10.22, 0.2, -0.55), new THREE.Vector3(10.09, 0.62, -0.61)], 0x3b82f6); // - إلى الإنفرتر
-
-            // ===== الإنفرتر =====
-            const inv = new THREE.Group();
-            inv.position.set(10.6, 2.8, -0.6);
-            inv.rotation.y = -0.22;
-            addTo(inv, bevBox(3.1, 4.3, 0.1, 0.06, stdMat(0x475569, 0.5, 0.7)), 0, 0, -0.52);
-            addTo(inv, bevBox(2.7, 3.8, 0.95, 0.1, glossMat(0xf1f5f9, 0.3, 0.6)), 0, 0, 0);
-            addTo(inv, bevBox(2.72, 0.75, 0.97, 0.06, glossMat(0x0284c7, 0.3, 0.5)), 0, 1.53, 0);
-            [-1, 1].forEach(sd => { for (let k = 0; k < 8; k++) addTo(inv, new THREE.Mesh(new THREE.BoxGeometry(0.16, 3.2, 0.05), stdMat(0x94a3b8, 0.4, 0.85)), sd * 1.43, -0.1, -0.4 + k * 0.11); });
-            addTo(inv, bevBox(1.95, 1.1, 0.06, 0.04, stdMat(0x0b1220, 0.2, 0.5)), 0, 0.35, 0.49);
-            inverterScreenMat = new THREE.MeshStandardMaterial({
-                map: createTextTexture("STANDBY\nWAITING...", "#0f172a", "#38bdf8", 256, 128, 26),
-                emissive: 0x0ea5e9, emissiveIntensity: 0.3
-            });
-            addTo(inv, new THREE.Mesh(new THREE.PlaneGeometry(1.75, 0.95), inverterScreenMat), 0, 0.35, 0.53);
-            [0x22c55e, 0xf59e0b, 0xef4444].forEach((c, i) => addTo(inv, new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 12),
-                new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: i === 0 ? 1.2 : 0.15 })), -0.4 + i * 0.4, -0.5, 0.49));
-            for (let i = 0; i < 4; i++) { const bt = addTo(inv, new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.05, 16), stdMat(0x334155, 0.4, 0.4)), -0.6 + i * 0.4, -0.85, 0.49); bt.rotation.x = Math.PI / 2; }
-            for (let i = 0; i < 5; i++) addTo(inv, new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.3, 14), stdMat(0x111827, 0.6, 0.2)), -1 + i * 0.5, -2.0, 0.1);
-            addTo(inv, labelPlane("⚡ إنفرتر هجين 5kW", 3.2, "#facc15"), 0, 2.45, 0.2);
-            eco.add(inv);
-            drawStaticVisualCable([new THREE.Vector3(6.3, 3.95, -0.7), new THREE.Vector3(7.8, 3.6, -0.6), new THREE.Vector3(9.3, 3.2, -0.6)], 0xef4444);
-            drawStaticVisualCable([new THREE.Vector3(6.3, 3.25, -0.7), new THREE.Vector3(7.8, 2.9, -0.6), new THREE.Vector3(9.3, 2.6, -0.6)], 0x3b82f6);
-
-            // ===== المنزل =====
-            const house = new THREE.Group();
-            house.position.set(10.8, -6.6, -0.4);
-            house.rotation.y = -0.25;
-            addTo(house, bevBox(5, 0.3, 4, 0.06, new THREE.MeshStandardMaterial({ map: noiseTex('#3f6b3a', 3, 3), roughness: 0.95 })), 0, -1.25, 0.2);
-            addTo(house, new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.2, 2.6), new THREE.MeshStandardMaterial({ map: noiseTex('#e8dfd0', 2, 2), roughness: 0.85 })), 0, 0, 0);
-            const rs = new THREE.Shape(); rs.moveTo(-1.55, 0); rs.lineTo(1.55, 0); rs.lineTo(0, 1.25); rs.closePath();
-            const rg = new THREE.ExtrudeGeometry(rs, { depth: 3.6, bevelEnabled: false }); rg.translate(0, 0, -1.8);
-            const roof = addTo(house, new THREE.Mesh(rg, new THREE.MeshStandardMaterial({ map: noiseTex('#b4451f', 4, 2), roughness: 0.75 })), 0, 1.1, 0);
-            roof.rotation.y = Math.PI / 2;
-            addTo(house, new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.9, 0.35), stdMat(0x7f1d1d, 0.8, 0)), 0.9, 1.75, -0.3);
-            addTo(house, new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.4, 0.08), stdMat(0xf8fafc, 0.5, 0)), 0, -0.4, 1.3);
-            addTo(house, new THREE.Mesh(new THREE.BoxGeometry(0.65, 1.25, 0.1), new THREE.MeshStandardMaterial({ map: noiseTex('#78350f', 1, 2), roughness: 0.6 })), 0, -0.45, 1.33);
-            addTo(house, new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 12), stdMat(0xfacc15, 0.25, 1)), 0.22, -0.45, 1.41);
-            addTo(house, new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.12, 0.45), stdMat(0x94a3b8, 0.8, 0)), 0, -1.04, 1.55);
-            houseWindowsMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, emissive: 0xfef08a, emissiveIntensity: 0.0, roughness: 0.1, metalness: 0.3 });
-            [-0.95, 0.95].forEach(wx => {
-                addTo(house, new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.82, 0.08), stdMat(0xf8fafc, 0.5, 0)), wx, 0.25, 1.3);
-                addTo(house, new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.66, 0.1), houseWindowsMat), wx, 0.25, 1.33);
-                addTo(house, new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.66, 0.12), stdMat(0xf8fafc, 0.5, 0)), wx, 0.25, 1.34);
-                addTo(house, new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.04, 0.12), stdMat(0xf8fafc, 0.5, 0)), wx, 0.25, 1.34);
-                addTo(house, new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.07, 0.2), stdMat(0xcbd5e1, 0.6, 0)), wx, -0.2, 1.38);
-            });
-            addTo(house, new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 16), houseWindowsMat), 0, 0.55, 1.45);
-            houseLight = new THREE.PointLight(0xfde047, 0, 12);
-            houseLight.position.set(0, 0.5, 2.4);
-            house.add(houseLight);
-            addTo(house, labelPlane("🏠 أحمال المنزل (220V AC)", 3.2, "#f8fafc"), 0, 2.95, 0.2);
-            eco.add(house);
-            drawStaticVisualCable([new THREE.Vector3(6.3, -3.15, -0.7), new THREE.Vector3(7.8, -4.2, -0.5), new THREE.Vector3(9.2, -5.9, -0.4)], 0xef4444);
-            drawStaticVisualCable([new THREE.Vector3(6.3, -3.85, -0.7), new THREE.Vector3(7.8, -4.8, -0.5), new THREE.Vector3(9.2, -6.4, -0.4)], 0x3b82f6);
-
-            scene.add(eco);
-        }
-
-        function createSolarPanelTexture() {
-            const W = 640, H = 384, c = document.createElement('canvas');
-            c.width = W; c.height = H;
-            const x = c.getContext('2d');
-            x.fillStyle = '#cbd5e1'; x.fillRect(0, 0, W, H);
-            const cols = 10, rows = 6, cw = W / cols, ch = H / rows;
-            for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) {
-                const px = q * cw + 3, py = r * ch + 3, w = cw - 6, h = ch - 6;
-                const g = x.createLinearGradient(px, py, px + w, py + h);
-                g.addColorStop(0, '#1e3a8a'); g.addColorStop(1, '#0b1a4a');
-                x.fillStyle = g;
-                x.beginPath(); x.moveTo(px + 7, py); x.lineTo(px + w - 7, py); x.lineTo(px + w, py + 7); x.lineTo(px + w, py + h - 7);
-                x.lineTo(px + w - 7, py + h); x.lineTo(px + 7, py + h); x.lineTo(px, py + h - 7); x.lineTo(px, py + 7); x.closePath(); x.fill();
-                x.strokeStyle = 'rgba(203,213,225,0.55)'; x.lineWidth = 1.2;
-                [0.25, 0.5, 0.75].forEach(f => { x.beginPath(); x.moveTo(px + w * f, py); x.lineTo(px + w * f, py + h); x.stroke(); });
-                x.strokeStyle = 'rgba(147,197,253,0.12)'; x.lineWidth = 0.6;
-                for (let k = 1; k < 14; k++) { x.beginPath(); x.moveTo(px, py + h * k / 14); x.lineTo(px + w, py + h * k / 14); x.stroke(); }
-            }
-            const gl = x.createLinearGradient(0, 0, W, H);
-            gl.addColorStop(0, 'rgba(255,255,255,0.18)'); gl.addColorStop(0.45, 'rgba(255,255,255,0)'); gl.addColorStop(1, 'rgba(255,255,255,0.06)');
-            x.fillStyle = gl; x.fillRect(0, 0, W, H);
-            const t = new THREE.CanvasTexture(c);  t.anisotropy = 8;
-            return t;
-        }
-
-        function drawStaticVisualCable(points, colorHex) {
-            const curve = new THREE.CatmullRomCurve3(points);
-            const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.055, 10, false), stdMat(colorHex, 0.4, 0.05));
-            scene.add(mesh);
-        }
-
-        function createScrewTerminal(x, y, z, id, label, colorHex) {
-            const group = new THREE.Group();
-            const rot = m => { m.rotation.x = Math.PI / 2; return m; };
-            group.add(rot(new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.14, 20), stdMat(colorHex, 0.35, 0.3))));
-            const screw = rot(new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.18, 20), stdMat(0xd8dde3, 0.2, 1)));
-            group.add(screw);
-            const dk = stdMat(0x1f2937, 0.7, 0.3);
-            const s1 = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.028, 0.02), dk); s1.position.z = 0.095;
-            const s2 = s1.clone(); s2.rotation.z = Math.PI / 2;
-            group.add(s1, s2);
-
-            const hitMesh = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 12), new THREE.MeshBasicMaterial({ visible: false }));
-            hitMesh.position.set(x, y, z);
-            hitMesh.userData = { isTerminal: true, id, label, colorHex, worldPos: new THREE.Vector3(x, y, z + 0.08) };
-            hitMesh.add(group);
-            return hitMesh;
-        }
-
-        // ==========================================
-        // 5. بناء القواطع الصناعية بتفاصيل واقعية عالية
-        // ==========================================
-        function mountBreakerOnSlot(slotMesh, type) {
-            if (slotMesh.userData.occupied) {
-                showToast("هذه الخانة مشغولة! انقر على القاطع لإزالته أولاً.", "warning");
-                return;
-            }
-
-            playSnapSound();
-            const slotIdx = slotMesh.userData.slotIndex;
-            const x = slotMesh.userData.x;
-            const y = slotMesh.userData.y;
-            const z = -0.5;
-
-            const breakerGroup = new THREE.Group();
-            breakerGroup.position.set(x, y, z);
-
-            const specs = {
-                DC_PV: { title: "DC MCB", sub: "1000V 32A", accent: 0xf59e0b, bodyColor: 0xf8fafc, pins: ["IN+", "IN-", "OUT+", "OUT-"], hasToggle: true },
-                SPD: { title: "DC SPD", sub: "40kA Surge", accent: 0xef4444, bodyColor: 0xf1f5f9, pins: ["L+", "L-", "PE", "PE2"], hasToggle: false },
-                RCCB: { title: "RCCB 30mA", sub: "أمان حياة", accent: 0x10b981, bodyColor: 0xf8fafc, pins: ["1(L)", "N1", "2(L)", "N2"], hasToggle: true, hasTestBtn: true },
-                TIMER: { title: "TIMER", sub: "220V PROG", accent: 0x6366f1, bodyColor: 0xe2e8f0, pins: ["L", "N", "NO", "COM"], hasScreen: true },
-                CONTACTOR: { title: "CONTACTOR", sub: "40A 2P", accent: 0xa855f7, bodyColor: 0x334155, textLight: true, pins: ["L1/A1", "L2/A2", "T1", "T2"], isContactor: true },
-                MCB_1P: { title: "MCB C16", sub: "قاطع فرعي", accent: 0x06b6d4, bodyColor: 0xf8fafc, pins: ["IN", "AUX", "OUT", "AUX2"], hasToggle: true, singlePole: true },
-                PILOT_LAMP: { title: "TEST LAMP", sub: "220V LED", accent: 0x84cc16, bodyColor: 0x1e293b, textLight: true, pins: ["X1(L)", "X2(N)", "L_OUT", "N_OUT"], isLamp: true }
-            };
-
-            const cfg = specs[type];
-            const width = 1.24;
-            const height = 2.4;
-            const depth = 1.05;
-
-            
-            let togglePivot = null, lampBulbMat = null, contactorFlag = null;
-            const add = (m, px, py, pz) => { m.position.set(px, py, pz); breakerGroup.add(m); return m; };
-            const bx = (w, h, d, c, r = 0.5, m = 0.1) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), stdMat(c, r, m));
-            const lbl = (t, w, h, bg, fg, cw = 220, ch = 110, fs = 30) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: createTextTexture(t, bg, fg, cw, ch, fs) }));
-            const looks = {
-                DC_PV: [0xd1d5db, 0xf3f4f6], SPD: [0x27272a, 0xdc2626], RCCB: [0xd1d5db, 0xf3f4f6],
-                TIMER: [0xc7ccd4, 0xe5e7eb], CONTACTOR: [0x1f2937, 0x374151], MCB_1P: [0xd1d5db, 0xf3f4f6], PILOT_LAMP: [0x1f2937, 0x111827]
-            };
-            const lk = looks[type];
-            const FZ = 0.565;
-
-            // الجسم + الواجهة البارزة + مشبك السكة
-            const mainBody = bevBox(width - 0.02, height, depth * 0.65, 0.05, glossMat(lk[0], 0.45, 0.3));
-            mainBody.position.z = -0.15;
-            mainBody.userData = { isBreakerBody: true, slotIndex: slotIdx };
-            breakerGroup.add(mainBody);
-            const frontNose = bevBox(width - 0.1, height * 0.56, depth * 0.45, 0.06, glossMat(lk[1], 0.35, 0.5));
-            frontNose.position.z = 0.32;
-            frontNose.userData = { isBreakerBody: true, slotIndex: slotIdx };
-            breakerGroup.add(frontNose);
-            add(bx(0.5, 0.22, 0.12, 0x111827, 0.7, 0.2), 0, -1.1, -0.5);
-
-            const makeLever = (w, px) => {
-                const lv = bx(w, 0.16, 0.3, 0x0a0a0a, 0.3, 0.2);
-                lv.position.set(px, 0, 0.14);
-                lv.userData = { isToggle: true, slotIndex: slotIdx };
-                return lv;
-            };
-            const makePivot = (py) => { const g = new THREE.Group(); g.position.set(0, py, 0.58); g.rotation.x = -0.35; breakerGroup.add(g); return g; };
-
-            if (type === 'MCB_1P') {
-                add(bx(1.0, 0.09, 0.03, 0x06b6d4, 0.4), 0, 0.58, FZ);
-                add(lbl("MCB 1P\nC16A", 1.0, 0.5, "#f8fafc", "#0f172a"), 0, 0.22, FZ + 0.005);
-                add(bx(0.56, 0.52, 0.05, 0x0b1220, 0.8), 0, -0.3, 0.56);
-                togglePivot = makePivot(-0.3);
-                togglePivot.add(makeLever(0.3, 0));
-            } else if (type === 'DC_PV') {
-                add(lbl("DC  1000V", 1.0, 0.27, "#f59e0b", "#111827", 220, 60, 30), 0, 0.58, FZ + 0.005);
-                add(lbl("DC MCB 2P\n32A  ( + / − )", 1.0, 0.5, "#f8fafc", "#0f172a", 220, 100, 24), 0, 0.2, FZ + 0.005);
-                add(bx(0.98, 0.52, 0.05, 0x0b1220, 0.8), 0, -0.3, 0.56);
-                togglePivot = makePivot(-0.3);
-                togglePivot.add(makeLever(0.3, -0.24), makeLever(0.3, 0.24));
-                const tie = bx(0.84, 0.05, 0.06, 0x0a0a0a, 0.3, 0.2); tie.position.set(0, 0, 0.3); tie.userData = { isToggle: true, slotIndex: slotIdx };
-                togglePivot.add(tie);
-            } else if (type === 'RCCB') {
-                add(lbl("RCCB 30mA", 1.0, 0.27, "#10b981", "#ffffff", 220, 60, 30), 0, 0.58, FZ + 0.005);
-                add(lbl("40A  2P\nRESIDUAL CURRENT", 1.0, 0.45, "#f8fafc", "#0f172a", 220, 100, 22), 0, 0.2, FZ + 0.005);
-                add(bx(0.96, 0.4, 0.05, 0x0b1220, 0.8), 0, -0.28, 0.56);
-                togglePivot = makePivot(-0.28);
-                togglePivot.add(makeLever(0.7, -0.05));
-                const tb = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.08, 20), stdMat(0xfacc15, 0.3, 0.1));
-                tb.rotation.x = Math.PI / 2; add(tb, 0.38, -0.58, 0.58);
-                add(lbl("T", 0.16, 0.16, "#fde047", "#111827", 64, 64, 40), 0.38, -0.58, 0.63);
-            } else if (type === 'SPD') {
-                add(lbl("⚡ SPD DC\n40kA", 1.0, 0.5, "#dc2626", "#ffffff", 220, 100, 28), 0, 0.3, FZ + 0.005);
-                add(bx(1.0, 0.05, 0.04, 0x111827, 0.6), 0, -0.05, FZ);
-                const win = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.26, 0.04), new THREE.MeshStandardMaterial({ color: 0x16a34a, emissive: 0x22c55e, emissiveIntensity: 0.8 }));
-                add(win, 0, -0.3, FZ);
-                add(lbl("OK", 0.3, 0.16, "#16a34a", "#ffffff", 100, 56, 30), 0, -0.3, FZ + 0.03);
-                add(bx(1.0, 0.05, 0.04, 0x111827, 0.6), 0, -0.55, FZ);
-            } else if (type === 'TIMER') {
-                add(lbl("TIMER", 1.0, 0.25, "#6366f1", "#ffffff", 220, 56, 30), 0, 0.58, FZ + 0.005);
-                add(bx(0.98, 0.56, 0.04, 0x111827, 0.5), 0, 0.14, FZ);
-                add(new THREE.Mesh(new THREE.PlaneGeometry(0.88, 0.46), new THREE.MeshStandardMaterial({ map: createTextTexture("12:00\nMON 1 2 3", "#1a2e05", "#bef264", 220, 115, 34), emissive: 0x4d7c0f, emissiveIntensity: 0.5 })), 0, 0.14, FZ + 0.03);
-                [-0.32, -0.11, 0.11, 0.32].forEach(px => { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.08, 16), stdMat(0x475569, 0.4, 0.3)); b.rotation.x = Math.PI / 2; add(b, px, -0.38, 0.58); });
-            } else if (type === 'CONTACTOR') {
-                add(lbl("CONTACTOR\n40A  2P", 1.0, 0.5, "#1d4ed8", "#ffffff", 220, 100, 26), 0, 0.3, FZ + 0.005);
-                add(bx(0.55, 0.22, 0.1, 0xe5e7eb, 0.4), 0, -0.05, 0.57);
-                [-0.32, 0, 0.32].forEach(px => add(bx(0.18, 0.04, 0.03, 0x0b1220), px, 0.62, FZ));
-                contactorFlag = add(bx(0.4, 0.2, 0.08, 0xef4444, 0.3), 0, -0.38, 0.58);
-            } else if (type === 'PILOT_LAMP') {
-                add(lbl("PILOT LAMP\n220V", 1.0, 0.4, "#1e293b", "#f8fafc", 220, 90, 24), 0, 0.5, FZ + 0.005);
-                const ring = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.05, 12, 32), stdMat(0xcbd5e1, 0.2, 1));
-                add(ring, 0, -0.12, 0.56);
-                lampBulbMat = new THREE.MeshStandardMaterial({ color: 0x14532d, emissive: 0x000000, roughness: 0.15, metalness: 0.1 });
-                const dome = new THREE.Mesh(new THREE.SphereGeometry(0.3, 24, 24), lampBulbMat);
-                dome.scale.z = 0.6; add(dome, 0, -0.12, 0.56);
-            }
-
-            // 5. تجاويف البراغي المعدنية العلوية والسفلية
-            const pinOffsets = [
-                { dx: -0.32, dy: 0.92, label: cfg.pins[0], color: 0xef4444 },
-                { dx: 0.32,  dy: 0.92, label: cfg.pins[1], color: 0x3b82f6 },
-                { dx: -0.32, dy: -0.92, label: cfg.pins[2], color: 0xef4444 },
-                { dx: 0.32,  dy: -0.92, label: cfg.pins[3], color: 0x3b82f6 }
-            ];
-
-            const createdTerminals = [];
-            pinOffsets.forEach((p, idx) => {
-                if (cfg.singlePole && (idx === 1 || idx === 3)) return;
-
-                const cavity = new THREE.Mesh(
-                    new THREE.BoxGeometry(0.36, 0.38, 0.25),
-                    new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.9 })
-                );
-                cavity.position.set(p.dx, p.dy, 0.12);
-                breakerGroup.add(cavity);
-
-                const termId = `B${slotIdx}_${p.label}`;
-                const termMesh = createScrewTerminal(
-                    x + p.dx,
-                    y + p.dy,
-                    z + 0.24,
-                    termId,
-                    `${cfg.title} (${p.label})`,
-                    p.color
-                );
-                scene.add(termMesh);
-                terminals.push(termMesh);
-                createdTerminals.push(termMesh);
-            });
-
-            scene.add(breakerGroup);
-
-            breakerGroup.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-            slotMesh.material.opacity = 0.0;
-            slotMesh.userData.occupied = true;
-            mountedBreakers.push({
-                slotIndex: slotIdx,
-                type: type,
-                title: cfg.title,
-                isOn: true,
-                togglePivot: togglePivot,
-                lampBulbMat: lampBulbMat,
-                contactorFlag: contactorFlag,
-                group: breakerGroup,
-                terminals: createdTerminals
-            });
-
-            showToast(`تم تركيب ${cfg.title} بنجاح!`, "success");
-        }
-
-        function toggleBreakerSwitch(slotIdx) {
-            const b = mountedBreakers.find(item => item.slotIndex === slotIdx);
-            if (!b || !b.togglePivot) return;
-            playSnapSound();
-            b.isOn = !b.isOn;
-            b.togglePivot.rotation.x = b.isOn ? -0.35 : 0.35;
-            showToast(`${b.title}: ${b.isOn ? 'مُشغّل (ON)' : 'مفصول (OFF)'}`, b.isOn ? 'success' : 'warning');
-        }
-
-        function removeBreaker(slotIdx) {
-            const idx = mountedBreakers.findIndex(b => b.slotIndex === slotIdx);
-            if (idx === -1) return;
-
-            const breaker = mountedBreakers[idx];
-            playSnapSound();
-
-            breaker.terminals.forEach(t => {
-                removeWiresConnectedTo(t.userData.id);
-                const tIdx = terminals.indexOf(t);
-                if (tIdx > -1) terminals.splice(tIdx, 1);
-                scene.remove(t);
-            });
-
-            scene.remove(breaker.group);
-            dinSlots[slotIdx].userData.occupied = false;
-            if (currentMode === 'mount') dinSlots[slotIdx].material.opacity = 0.25;
-            mountedBreakers.splice(idx, 1);
-            showToast(`تم فك ${breaker.title} من السكة`, "info");
-        }
-
-        // ==========================================
-        // 6. نظام توصيل الأسلاك ثلاثية الأبعاد (3D Cables)
-        // ==========================================
-        function handleTerminalClick(termMesh) {
-            playWireSound();
-
-            if (!selectedTerminal) {
-                selectedTerminal = termMesh;
-                highlightRing.position.copy(termMesh.userData.worldPos);
-                highlightRing.position.z += 0.06;
-                highlightRing.visible = true;
-                showToast(`تم تحديد: ${termMesh.userData.label} - اختر الطرف الثاني`, "info");
-            } else {
-                if (selectedTerminal === termMesh) {
-                    selectedTerminal = null;
-                    highlightRing.visible = false;
-                    return;
-                }
-
-                createWireConnection(selectedTerminal, termMesh, selectedWireColor);
-                selectedTerminal = null;
-                highlightRing.visible = false;
-            }
-        }
-
-        function createWireConnection(termA, termB, colorHex) {
-            if (wires.some(w => (w.from === termA.userData.id && w.to === termB.userData.id) || (w.from === termB.userData.id && w.to === termA.userData.id))) {
-                showToast("هذان الطرفان موصولان بالفعل", "warning");
-                return;
-            }
-            const p1 = termA.userData.worldPos.clone();
-            const p2 = termB.userData.worldPos.clone();
-
-            const mid1 = p1.clone().lerp(p2, 0.25);
-            const mid2 = p1.clone().lerp(p2, 0.75);
-            
-            const dist = p1.distanceTo(p2);
-            const sag = Math.min(0.8, dist * 0.14);
-            mid1.z += 0.42;
-            mid2.z += 0.42;
-            mid1.y -= sag;
-            mid2.y -= sag;
-
-            const curve = new THREE.CatmullRomCurve3([p1, mid1, mid2, p2]);
-            const tubeGeo = new THREE.TubeGeometry(curve, 32, 0.048, 8, false);
-            const tubeMat = new THREE.MeshStandardMaterial({
-                color: colorHex,
-                roughness: 0.35,
-                metalness: 0.1
-            });
-
-            const wireMesh = new THREE.Mesh(tubeGeo, tubeMat);
-            wireMesh.castShadow = true;
-            scene.add(wireMesh);
-
-            wires.push({
-                from: termA.userData.id,
-                to: termB.userData.id,
-                fromLabel: termA.userData.label,
-                toLabel: termB.userData.label,
-                color: colorHex,
-                mesh: wireMesh
-            });
-
-            showToast(`تم التوصيل: ${termA.userData.label} ➔ ${termB.userData.label}`, "success");
-        }
-
-        function undoLastWire() {
-            if (wires.length === 0) {
-                showToast("لا توجد أسلاك للتراجع عنها", "warning");
-                return;
-            }
-            const last = wires.pop();
-            scene.remove(last.mesh);
-            last.mesh.geometry.dispose();
-            playWireSound();
-            showToast("تم حذف آخر سلك", "info");
-        }
-
-        function removeWiresConnectedTo(termId) {
-            for (let i = wires.length - 1; i >= 0; i--) {
-                if (wires[i].from === termId || wires[i].to === termId) {
-                    scene.remove(wires[i].mesh);
-                    wires[i].mesh.geometry.dispose();
-                    wires.splice(i, 1);
-                }
-            }
-        }
-
-        // ==========================================
-        // 7. محرك الفحص الكهربائي وتشغيل لمبة الفحص والمنزل
-        // ==========================================
-        function testSystem() {
-            initAudio();
-            const errors = [];
-            const successes = [];
-
-            const hasDC = mountedBreakers.some(b => b.type === 'DC_PV');
-            const hasSPD = mountedBreakers.some(b => b.type === 'SPD');
-            const hasRCCB = mountedBreakers.some(b => b.type === 'RCCB');
-            const hasMCB = mountedBreakers.some(b => b.type === 'MCB_1P');
-            const hasLamp = mountedBreakers.some(b => b.type === 'PILOT_LAMP');
-
-            if (!hasDC) errors.push("❌ ينقص الطبلون <b>قاطع ألواح DC MCB</b>.");
-            if (!hasSPD) errors.push("⚠️ ينقص الطبلون <b>مانع الصواعق DC SPD</b>.");
-            if (!hasRCCB) errors.push("❌ ينقص الطبلون <b>قاطع أمان حياة (RCCB)</b> لحماية الأشخاص.");
-            if (!hasMCB) errors.push("⚠️ أضف <b>قاطع فرعي (1P MCB)</b> لتغذية أحمال المنزل.");
-            mountedBreakers.forEach(b => { if (b.togglePivot && !b.isOn) errors.push(`🔌 القاطع <b>${b.title}</b> في وضع OFF، ارفع ذراعه.`); });
-
-            let shortCircuit = false;
-            wires.forEach(w => {
-                const isPosA = w.from.includes("POS") || w.from.includes("IN+") || w.from.includes("OUT+") || w.from.includes("_L") || w.from.includes("1(L)");
-                const isNegB = w.to.includes("NEG") || w.to.includes("IN-") || w.to.includes("OUT-") || w.to.includes("_N");
-                const isNegA = w.from.includes("NEG") || w.from.includes("IN-") || w.from.includes("OUT-") || w.from.includes("_N");
-                const isPosB = w.to.includes("POS") || w.to.includes("IN+") || w.to.includes("OUT+") || w.to.includes("_L") || w.to.includes("1(L)");
-
-                if ((isPosA && isNegB) || (isNegA && isPosB)) {
-                    shortCircuit = true;
-                    errors.push(`🔥 <b>خطر قصر كهربائي (Short Circuit):</b> قمت بتوصيل خط حار/موجب مع خط بارد/سالب بين (${w.fromLabel}) و (${w.toLabel})!`);
-                }
-            });
-
-            const checkConn = (kw1, kw2) => wires.some(w =>
-                (w.from.includes(kw1) && w.to.includes(kw2)) ||
-                (w.from.includes(kw2) && w.to.includes(kw1))
-            );
-
-            if (checkConn("PV_POS", "IN+")) successes.push("✅ تم توصيل موجب الألواح الشمسية إلى قاطع الـ DC.");
-            else errors.push("⚠️ لم يتم توصيل <b>PV+</b> إلى مدخل قاطع الألواح <b>IN+</b>.");
-
-            if (checkConn("PE", "GND")) successes.push("✅ تم تأريض مانع الصواعق بنجاح إلى بارة التأريض.");
-            else errors.push("⚠️ مانع الصواعق غير موصول ببارة التأريض (PE).");
-
-            if (checkConn("AC_IN_L", "1(L)")) successes.push("✅ تم تغذية قاطع أمان الحياة (RCCB) من مخرج الإنفرتر.");
-            else errors.push("⚠️ لم يتم توصيل خط الحار من مخرج الإنفرتر (L-IN) إلى أمان الحياة.");
-
-            const homePowered = checkConn("HOME_L", "OUT") || checkConn("HOME_L", "T1");
-            if (homePowered) successes.push("✅ تم توصيل التغذية إلى أحمال المنزل بنجاح.");
-            else errors.push("⚠️ مخرج أحمال المنزل (L-OUT) غير موصول بالقاطع الفرعي.");
-
-            // تفعيل لمبة الفحص، الكونتاكتور، شاشة الإنفرتر، وإضاءة المنزل عند النجاح
-            const isHealthy = !shortCircuit && errors.length === 0;
-            
-            mountedBreakers.forEach(b => {
-                if (b.isLamp && b.lampBulbMat) {
-                    if (isHealthy || (hasLamp && wires.length >= 4 && !shortCircuit)) {
-                        b.lampBulbMat.color.setHex(0x4ade80);
-                        b.lampBulbMat.emissive.setHex(0x22c55e);
-                        b.lampBulbMat.emissiveIntensity = 1.5;
-                    } else {
-                        b.lampBulbMat.color.setHex(0x14532d);
-                        b.lampBulbMat.emissive.setHex(0x000000);
-                    }
-                }
-                if (b.isContactor && b.contactorFlag) {
-                    b.contactorFlag.material.color.setHex(isHealthy ? 0x22c55e : 0xef4444);
-                }
-            });
-
-            if (houseWindowsMat && houseLight) {
-                if (isHealthy) {
-                    houseWindowsMat.color.setHex(0xfef08a);
-                    houseWindowsMat.emissiveIntensity = 1.6;
-                    houseLight.intensity = 2.8;
-                } else {
-                    houseWindowsMat.color.setHex(0x1e293b);
-                    houseWindowsMat.emissiveIntensity = 0.0;
-                    houseLight.intensity = 0;
-                }
-            }
-
-            if (inverterScreenMat) {
-                inverterScreenMat.map = createTextTexture(
-                    isHealthy ? "SOLAR -> AC ON\n230V 50Hz OK" : "STANDBY\nCHECK WIRING",
-                    "#0f172a",
-                    isHealthy ? "#4ade80" : "#facc15",
-                    256, 128, 25
-                );
-                inverterScreenMat.needsUpdate = true;
-            }
-
-            const statusDot = document.getElementById('status-dot');
-            const statusLabel = document.getElementById('status-label');
-            const reportModal = document.getElementById('report-modal');
-            const reportIcon = document.getElementById('report-icon');
-            const reportTitle = document.getElementById('report-title');
-            const reportBody = document.getElementById('report-body');
-
-            reportBody.innerHTML = "";
-
-            if (isHealthy) {
-                playResultSound(true);
-                statusDot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping";
-                statusLabel.textContent = "حالة النظام: يعمل بكفاءة وأمان ⚡🏠";
-                reportIcon.className = "w-12 h-12 rounded-2xl flex items-center justify-center text-2xl bg-emerald-500/20 text-emerald-400";
-                reportIcon.textContent = "⚡";
-                reportTitle.textContent = "المنظومة تعمل والمنزل مضاء بنجاح!";
-                
-                [...successes, "✅ لمبة الفحص (Pilot Lamp) والمنزل يعملان بنجاح!"].filter(Boolean).forEach(msg => {
-                    reportBody.innerHTML += `<p class="p-2 rounded-lg bg-emerald-950/50 border border-emerald-800/50">${msg}</p>`;
-                });
-            } else {
-                playResultSound(false);
-                statusDot.className = "w-2.5 h-2.5 rounded-full bg-rose-500";
-                statusLabel.textContent = "حالة النظام: يحتاج مراجعة التوصيلات";
-                reportIcon.className = "w-12 h-12 rounded-2xl flex items-center justify-center text-2xl bg-rose-500/20 text-rose-400";
-                reportIcon.textContent = "⚠️";
-                reportTitle.textContent = "تقرير الفحص الهندسي";
-
-                errors.forEach(err => {
-                    reportBody.innerHTML += `<p class="p-2 rounded-lg bg-rose-950/50 border border-rose-800/50">${err}</p>`;
-                });
-                successes.forEach(msg => {
-                    reportBody.innerHTML += `<p class="p-2 rounded-lg bg-slate-800/60 border border-slate-700">${msg}</p>`;
-                });
-            }
-
-            reportModal.classList.remove('hidden');
-            reportModal.classList.add('flex');
-        }
-
-        function closeReport() {
-            const modal = document.getElementById('report-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        // ==========================================
-        // 8. أحداث الفأرة واللمس والكاميرا الحرة
-        // ==========================================
-        function updateCameraPosition() {
-            camera.position.x = cameraTarget.x + cameraRadius * Math.sin(cameraAngle.phi) * Math.sin(cameraAngle.theta);
-            camera.position.y = cameraTarget.y + cameraRadius * Math.cos(cameraAngle.phi);
-            camera.position.z = cameraTarget.z + cameraRadius * Math.sin(cameraAngle.phi) * Math.cos(cameraAngle.theta);
-            camera.lookAt(cameraTarget);
-        }
-
-        // ارتفاع منطقة العرض: على الهاتف نخصم ارتفاع اللوحة السفلية المفتوحة
-        function activeSheet() {
-            if (!window.matchMedia('(max-width: 767px)').matches) return null;
-            if (currentMode === 'mount') return document.getElementById('panel-components');
-            if (currentMode === 'wire') return document.getElementById('panel-wiring');
-            return null;
-        }
-        function canvasH() {
-            const sh = activeSheet();
-            return sh ? Math.max(180, window.innerHeight - sh.offsetHeight) : window.innerHeight;
-        }
-        function layoutCanvas() {
-            if (typeof renderer === 'undefined' || !renderer || !camera) return;
-            const sh = activeSheet();
-            document.body.classList.toggle('sheet-open', !!sh);
-            document.documentElement.style.setProperty('--sheet-h', sh ? sh.offsetHeight + 'px' : '0px');
-            const h = canvasH();
-            document.getElementById('canvas-container').style.height = h + 'px';
-            camera.aspect = window.innerWidth / h;
-            camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, h);
-        }
-
-        function resetCamera() {
-            cameraAngle = { theta: 0, phi: Math.PI / 2.1 };
-            cameraRadius = 23.5;
-            cameraTarget.set(0, -0.2, 0);
-            updateCameraPosition();
-            showToast("تم إعادة توسيط الكاميرا", "info");
-        }
-
-        function panCamera(deltaX, deltaY) {
-            const panSpeed = cameraRadius * 0.0014;
-            const right = new THREE.Vector3();
-            const up = new THREE.Vector3();
-            camera.matrix.extractBasis(right, up, new THREE.Vector3());
-
-            cameraTarget.addScaledVector(right, -deltaX * panSpeed);
-            cameraTarget.addScaledVector(up, deltaY * panSpeed);
-
-            cameraTarget.x = Math.max(-16, Math.min(16, cameraTarget.x));
-            cameraTarget.y = Math.max(-8, Math.min(8, cameraTarget.y));
-            cameraTarget.z = Math.max(-4, Math.min(6, cameraTarget.z));
-            updateCameraPosition();
-        }
-
-        function setupEvents() {
-            const dom = renderer.domElement;
-
-            dom.addEventListener('contextmenu', (e) => e.preventDefault());
-
-            dom.addEventListener('mousedown', (e) => {
-                initAudio();
-                if (e.button === 2 || e.button === 1 || e.shiftKey) {
-                    isPanning = true;
-                } else if (e.button === 0) {
-                    isDragging = true;
-                }
-                previousMousePosition = { x: e.clientX, y: e.clientY };
-            });
-
-            window.addEventListener('mousemove', (e) => {
-                const deltaX = e.clientX - previousMousePosition.x;
-                const deltaY = e.clientY - previousMousePosition.y;
-
-                if (isPanning) {
-                    panCamera(deltaX, deltaY);
-                } else if (isDragging) {
-                    cameraAngle.theta -= deltaX * 0.007;
-                    cameraAngle.phi = Math.max(0.25, Math.min(Math.PI - 0.25, cameraAngle.phi - deltaY * 0.007));
-                    cameraAngle.theta = Math.max(-1.35, Math.min(1.35, cameraAngle.theta));
-                    updateCameraPosition();
-                }
-
-                previousMousePosition = { x: e.clientX, y: e.clientY };
-            });
-
-            window.addEventListener('mouseup', () => {
-                isDragging = false;
-                isPanning = false;
-            });
-
-            // زوم مفتوح يتجه نحو مؤشر الفأرة
-            dom.addEventListener('wheel', (e) => {
-                e.preventDefault();
-                const prevRadius = cameraRadius;
-                cameraRadius = Math.max(2.5, Math.min(45, cameraRadius + e.deltaY * 0.015));
-
-                if (e.deltaY < 0 && prevRadius > 3) {
-                    const ndcX = (e.clientX / canvasW()) * 2 - 1;
-                    const ndcY = -(e.clientY / canvasH()) * 2 + 1;
-                    const right = new THREE.Vector3();
-                    const up = new THREE.Vector3();
-                    camera.matrix.extractBasis(right, up, new THREE.Vector3());
-
-                    cameraTarget.addScaledVector(right, ndcX * (prevRadius - cameraRadius) * 0.35);
-                    cameraTarget.addScaledVector(up, ndcY * (prevRadius - cameraRadius) * 0.35);
-                    cameraTarget.x = Math.max(-16, Math.min(16, cameraTarget.x));
-                    cameraTarget.y = Math.max(-8, Math.min(8, cameraTarget.y));
-                }
-
-                updateCameraPosition();
-            }, { passive: false });
-
-            // دعم اللمس
-            let lastTouchDist = 0; let multiTouchUntil = 0;
-            let lastTouchMid = { x: 0, y: 0 };
-
-            dom.addEventListener('touchstart', (e) => {
-                initAudio();
-                if (e.touches.length === 1) {
-                    isDragging = true;
-                    previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-                } else if (e.touches.length === 2) {
-                    multiTouchUntil = Date.now() + 350;
-                    isDragging = false;
-                    isPanning = true;
-                    lastTouchDist = Math.hypot(
-                        e.touches[0].clientX - e.touches[1].clientX,
-                        e.touches[0].clientY - e.touches[1].clientY
-                    );
-                    lastTouchMid = {
-                        x: (e.touches[0].clientX + e.touches[1].clientX) / 2,
-                        y: (e.touches[0].clientY + e.touches[1].clientY) / 2
-                    };
-                }
-            }, { passive: true });
-
-            dom.addEventListener('touchmove', (e) => {
-                e.preventDefault();
-                if (e.touches.length === 2) multiTouchUntil = Date.now() + 350;
-                if (e.touches.length === 1 && isDragging) {
-                    const dx = e.touches[0].clientX - previousMousePosition.x;
-                    const dy = e.touches[0].clientY - previousMousePosition.y;
-                    cameraAngle.theta = Math.max(-1.35, Math.min(1.35, cameraAngle.theta - dx * 0.007));
-                    cameraAngle.phi = Math.max(0.25, Math.min(Math.PI - 0.25, cameraAngle.phi - dy * 0.007));
-                    updateCameraPosition();
-                    previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-                } else if (e.touches.length === 2 && isPanning) {
-                    const dist = Math.hypot(
-                        e.touches[0].clientX - e.touches[1].clientX,
-                        e.touches[0].clientY - e.touches[1].clientY
-                    );
-                    const mid = {
-                        x: (e.touches[0].clientX + e.touches[1].clientX) / 2,
-                        y: (e.touches[0].clientY + e.touches[1].clientY) / 2
-                    };
-                    if (dist > 0 && lastTouchDist > 0) cameraRadius = Math.max(2.5, Math.min(45, cameraRadius * (lastTouchDist / dist)));
-                    panCamera(mid.x - lastTouchMid.x, mid.y - lastTouchMid.y);
-                    lastTouchDist = dist;
-                    lastTouchMid = mid;
-                }
-            }, { passive: false });
-
-            dom.addEventListener('touchend', () => {
-                isDragging = false;
-                isPanning = false;
-            });
-
-            window.addEventListener('keydown', (e) => {
-                if (e.key === 'ArrowRight') panCamera(-40, 0);
-                if (e.key === 'ArrowLeft') panCamera(40, 0);
-                if (e.key === 'ArrowUp') panCamera(0, -40);
-                if (e.key === 'ArrowDown') panCamera(0, 40);
-            });
-
-            let clickStart = { x: 0, y: 0 };
-            dom.addEventListener('pointerdown', (e) => {
-                clickStart = { x: e.clientX, y: e.clientY };
-            });
-
-            dom.addEventListener('pointerup', (e) => {
-                if (e.button !== 0 && e.pointerType === 'mouse') return;
-                if (Date.now() < multiTouchUntil) return;
-                const moveDist = Math.hypot(e.clientX - clickStart.x, e.clientY - clickStart.y);
-                if (moveDist > 6) return;
-
-                mouse.x = (e.clientX / canvasW()) * 2 - 1;
-                mouse.y = -(e.clientY / canvasH()) * 2 + 1;
-                raycaster.setFromCamera(mouse, camera);
-
-                if (currentMode === 'mount') {
-                    const bHits = raycaster.intersectObjects(mountedBreakers.flatMap(b => b.group.children));
-                    const bodyHit = bHits.find(h => h.object.userData.isBreakerBody);
-                    if (bodyHit) {
-                        removeBreaker(bodyHit.object.userData.slotIndex);
-                        return;
-                    }
-                    const slotHits = raycaster.intersectObjects(dinSlots.filter(sl => !sl.userData.occupied));
-                    if (slotHits.length > 0) mountBreakerOnSlot(slotHits[0].object, selectedComponentType);
-                    } else if (currentMode === 'wire') {
-                    const termHits = raycaster.intersectObjects(terminals);
-                    if (termHits.length > 0) {
-                        handleTerminalClick(termHits[0].object);
-                    }
-                } else if (currentMode === 'view') {
-                    const allBreakerParts = mountedBreakers.flatMap(b => b.group.children);
-                    const hits = raycaster.intersectObjects(allBreakerParts, true);
-                    for (let h of hits) {
-                        if (h.object.userData && h.object.userData.isToggle) {
-                            toggleBreakerSwitch(h.object.userData.slotIndex);
-                            break;
-                        }
-                    }
-                }
-            });
-
-            window.addEventListener('resize', () => {
-                layoutCanvas();
-            });
-
-            // iOS Safari يتجاهل user-scalable=no: نمنع حركات القرص على مستوى الصفحة
-            ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev =>
-                document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }));
-        }
-
-        // ==========================================
-        // 9. أدوات واجهة المستخدم (UI Helpers)
-        // ==========================================
-        function setMode(mode) {
-            currentMode = mode;
-            selectedTerminal = null;
-            if (highlightRing) highlightRing.visible = false;
-
-            ['view', 'mount', 'wire'].forEach(m => {
-                const btn = document.getElementById(`mode-${m}`);
-                if (m === mode) {
-                    btn.className = "px-3 py-2 rounded-xl text-xs md:text-sm font-semibold transition flex items-center gap-1.5 bg-sky-600 text-white shadow";
-                } else {
-                    btn.className = "px-3 py-2 rounded-xl text-xs md:text-sm font-semibold transition flex items-center gap-1.5 text-slate-300 hover:bg-slate-800";
-                }
-            });
-
-            const compPanel = document.getElementById('panel-components');
-            const wirePanel = document.getElementById('panel-wiring');
-
-            compPanel.classList.toggle('translate-x-full', mode !== 'mount');
-            wirePanel.classList.toggle('translate-x-full', mode !== 'wire');
-            layoutCanvas();
-
-            dinSlots.forEach(slot => {
-                if (mode === 'mount' && !slot.userData.occupied) {
-                    slot.material.opacity = 0.25;
-                } else {
-                    slot.material.opacity = 0.0;
-                }
-            });
-
-            const modeNames = {
-                view: "وضع الاستعراض: حرك الكاميرا بحرية أو ارفع وأنزل أذرع القواطع",
-                mount: "وضع تركيب القواطع: اختر قاطعاً من القائمة وانقر على السكة",
-                wire: "وضع التوصيل: انقر على برغي البداية ثم برغي النهاية"
-            };
-            showToast(modeNames[mode], "info");
-        }
-
-        function selectComponentType(type) {
-            selectedComponentType = type;
-            document.querySelectorAll('.comp-card').forEach(el => {
-                el.classList.remove('border-sky-400', 'bg-sky-900/40');
-                el.classList.add('border-slate-700', 'bg-slate-800/60');
-            });
-            const active = document.getElementById(`comp-${type}`);
-            if (active) {
-                active.classList.remove('border-slate-700', 'bg-slate-800/60');
-                active.classList.add('border-sky-400', 'bg-sky-900/40');
-            }
-        }
-
-        function selectWireColor(hex, name) {
-            selectedWireColor = hex;
-            document.querySelectorAll('.wire-btn').forEach(btn => {
-                btn.classList.remove('border-2', 'border-white');
-                btn.classList.add('border', 'border-slate-700');
-            });
-            const mapId = { '#ef4444': 'wire-red', '#3b82f6': 'wire-blue', '#22c55e': 'wire-green' };
-            const activeBtn = document.getElementById(mapId[hex]);
-            if (activeBtn) {
-                activeBtn.classList.remove('border', 'border-slate-700');
-                activeBtn.classList.add('border-2', 'border-white');
-            }
-            showToast(`تم اختيار سلك: ${name}`, "info");
-        }
-
-        function resetAll() {
-            while (wires.length > 0) {
-                const w = wires.pop();
-                scene.remove(w.mesh);
-                w.mesh.geometry.dispose();
-            }
-            while (mountedBreakers.length > 0) {
-                removeBreaker(mountedBreakers[0].slotIndex);
-            }
-            if (houseWindowsMat && houseLight) {
-                houseWindowsMat.color.setHex(0x1e293b);
-                houseWindowsMat.emissiveIntensity = 0.0;
-                houseLight.intensity = 0;
-            }
-            if (inverterScreenMat) {
-                inverterScreenMat.map = createTextTexture("STANDBY\nWAITING...", "#0f172a", "#38bdf8", 256, 128, 26);
-                inverterScreenMat.needsUpdate = true;
-            }
-            document.getElementById('status-dot').className = "w-2.5 h-2.5 rounded-full bg-slate-500";
-            document.getElementById('status-label').textContent = "حالة النظام: قيد التجميع";
-            showToast("تم تفريغ الطبلون بالكامل للبدء من جديد", "warning");
-        }
-
-        let toastTimeout;
-        function showToast(text, type = "info") {
-            const box = document.getElementById('toast-box');
-            const icon = document.getElementById('toast-icon');
-            const txt = document.getElementById('toast-text');
-
-            const icons = { info: "ℹ️", success: "✅", warning: "⚠️" };
-            icon.textContent = icons[type] || "ℹ️";
-            txt.textContent = text;
-
-            box.classList.remove('opacity-0', 'translate-y-4');
-            clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => {
-                box.classList.add('opacity-0', 'translate-y-4');
-            }, 3200);
-        }
-
-        function createTextTexture(text, bgColor, textColor, width = 256, height = 64, fontSize = 24) {
-            const canvas = document.createElement('canvas');
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext('2d');
-
-            ctx.fillStyle = bgColor;
-            ctx.fillRect(0, 0, width, height);
-
-            ctx.fillStyle = textColor;
-            ctx.font = `bold ${fontSize}px Cairo, sans-serif`;
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-
-            const lines = text.split('\n');
-            lines.forEach((line, i) => {
-                const yOffset = (i - (lines.length - 1) / 2) * (fontSize + 6);
-                ctx.fillText(line, width / 2, height / 2 + yOffset);
-            });
-
-            const texture = new THREE.CanvasTexture(canvas);
-            
-            texture.anisotropy = 8;
-            texture.needsUpdate = true;
-            return texture;
-        }
-
-        function animate() {
-            requestAnimationFrame(animate);
-            if (highlightRing && highlightRing.visible) {
-                highlightRing.rotation.z += 0.05;
-            }
-            renderer.render(scene, camera);
-        }
-
-        window.onload = function () {
-            init3D();
-            selectComponentType('DC_PV');
-            animate();
-            showToast("مرحباً بك! اختر 'تركيب القواطع' من الأعلى للبدء بتجميع الطبلون", "info");
-        };
-    </script>
+</div>
 
 <script>
-(function(){
-  const $=id=>document.getElementById(id);
-  const mq=q=>window.matchMedia(q).matches;
-  const land=()=>mq('(orientation: landscape) and (max-height: 500px)');
-  window.activeSheet=function(){
-    if(!(mq('(max-width: 767px)')||land())) return null;
-    return currentMode==='mount'?$('panel-components'):currentMode==='wire'?$('panel-wiring'):null;
-  };
-  window.canvasW=function(){const sh=activeSheet();return sh&&land()?Math.max(200,innerWidth-sh.offsetWidth):innerWidth;};
-  window.canvasH=function(){const sh=activeSheet();return sh&&!land()?Math.max(120,innerHeight-sh.offsetHeight):innerHeight;};
-  window.layoutCanvas=function(){
-    if(typeof renderer==='undefined'||!renderer||!camera) return;
-    const sh=activeSheet(),w=canvasW(),h=canvasH();
-    document.body.classList.toggle('sheet-open',!!sh);
-    document.documentElement.style.setProperty('--sheet-h',(sh&&!land()?sh.offsetHeight:0)+'px');
-    const c=$('canvas-container');c.style.width=w+'px';c.style.height=h+'px';
-    camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);
-  };
-  // مقبض اللوحة: نقرة أو سحب
-  window.toggleSheet=function(f){const sh=activeSheet();if(!sh||land())return;sh.classList.toggle('collapsed',f);layoutCanvas();};
-  document.querySelectorAll('.sheet-handle').forEach(h=>{let y0=0;
-    h.addEventListener('touchstart',e=>{y0=e.touches[0].clientY},{passive:true});
-    h.addEventListener('touchend',e=>{const d=e.changedTouches[0].clientY-y0;if(d>25){e.preventDefault();toggleSheet(true)}else if(d<-25){e.preventDefault();toggleSheet(false)}});
-  });
-  // كتم الصوت
-  let muted=false;
-  window.toggleMute=function(){muted=!muted;try{Tone.Destination.mute=muted}catch(e){}$('btn-mute').textContent=muted?'🔇':'🔊';};
-  // تراجع عن تركيب قاطع
-  window.undoMount=function(){const l=mountedBreakers[mountedBreakers.length-1];if(!l)return showToast('لا توجد قواطع للتراجع عنها','warning');removeBreaker(l.slotIndex);};
-  // تركيز الكاميرا
-  function tween(r){const t0=performance.now(),r0=cameraRadius,g0=cameraTarget.clone(),g1=new THREE.Vector3(0,-0.2,0);r=Math.min(r0,r);
-    (function f(n){const k=Math.min(1,(n-t0)/500),e=k*(2-k);cameraRadius=r0+(r-r0)*e;cameraTarget.lerpVectors(g0,g1,e);updateCameraPosition();if(k<1)requestAnimationFrame(f)})(t0);}
-  // الوقت والأخطاء والنجوم
-  let t0=0,mistakes=0;const start=()=>{if(!t0)t0=Date.now()};
-  // الوضع الإرشادي
-  const MS=['DC_PV','SPD','RCCB','MCB_1P','PILOT_LAMP'];
-  const WS=[['PV_POS','IN+','وصّل PV+ بمدخل قاطع DC (IN+)'],['PE','GND','أرضِ مانع الصواعق على بارة PE'],['AC_IN_L','1(L)','وصّل L من الإنفرتر إلى RCCB'],['HOME_L','OUT','وصّل مخرج المنزل بالقاطع الفرعي']];
-  let guide=false;
-  const conn=(a,b)=>wires.some(w=>(w.from.includes(a)&&w.to.includes(b))||(w.from.includes(b)&&w.to.includes(a)));
-  window.toggleGuide=function(){guide=!guide;guideUpdate();};
-  function guideUpdate(){
-    const bn=$('guide-banner');document.querySelectorAll('.comp-card').forEach(c=>c.classList.remove('guide-next'));
-    if(!guide){bn.classList.add('hidden');return;}
-    let msg;const nx=MS.find(t=>!mountedBreakers.some(b=>b.type===t));
-    if(nx){const el=$('comp-'+nx);msg='🎓 الخطوة '+(MS.indexOf(nx)+1)+'/'+MS.length+': ركّب '+el.querySelector('.font-bold').textContent;
-      el.classList.add('guide-next');if(currentMode==='mount')selectComponentType(nx);}
-    else{const w=WS.find(x=>!conn(x[0],x[1]));msg=w?'🎓 وضع التوصيل: '+w[2]:'🎓 ممتاز! اضغط ⚡ فحص وتشغيل المنظومة';}
-    bn.textContent=msg;bn.classList.remove('hidden');
-  }
-  // تلميحات التوصيل الخاطئ
-  const POS=['POS','IN+','OUT+','_L','1(L)'],NEG=['NEG','IN-','OUT-','_N'],has=(id,k)=>k.some(x=>id.includes(x));
-  function hint(w){
-    const a=w.from,b=w.to;let m='';
-    if((has(a,POS)&&has(b,NEG))||(has(a,NEG)&&has(b,POS))) m='🔥 قصر كهربائي! لا توصّل الموجب/الحار مع السالب/البارد.';
-    else if(a.includes('PE')||b.includes('PE')||a.includes('GND')||b.includes('GND')){if(w.color!=='#22c55e')m='💡 أسلاك التأريض لونها أخضر.';}
-    else if((has(a,POS)||has(b,POS))&&w.color==='#3b82f6') m='💡 الخط الحار/الموجب يكون أحمر.';
-    else if((has(a,NEG)||has(b,NEG))&&w.color==='#ef4444') m='💡 الخط البارد/السالب يكون أزرق.';
-    if(m){mistakes++;setTimeout(()=>showToast(m,'warning'),60);}
-  }
-  // حفظ التقدم
-  const KEY='solar_panel_sim_v1';let restoring=false,tm;
-  function save(){if(restoring)return;clearTimeout(tm);tm=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify({
-    b:mountedBreakers.map(b=>({s:b.slotIndex,t:b.type,o:b.isOn})),w:wires.map(w=>({f:w.from,t:w.to,c:w.color}))}))}catch(e){}},100);}
-  function wrap(name,after,before){const o=window[name];window[name]=function(){if(before)before.apply(null,arguments);const r=o.apply(this,arguments);after&&after.apply(null,arguments);return r;};}
-  ['mountBreakerOnSlot','removeBreaker','undoLastWire','toggleBreakerSwitch'].forEach(n=>wrap(n,()=>{save();guideUpdate();},start));
-  wrap('createWireConnection',(a,b,c)=>{save();guideUpdate();const w=wires[wires.length-1];if(w)hint(w);},start);
-  wrap('setMode',()=>{const sh=activeSheet();if(sh)sh.classList.remove('collapsed');layoutCanvas();
-    if(currentMode==='mount')tween(13);else if(currentMode==='wire')tween(14);guideUpdate();});
-  wrap('resetAll',()=>{t0=0;mistakes=0;save();guideUpdate();});
-  wrap('testSystem',()=>{
-    const err=document.querySelectorAll('#report-body .bg-rose-950\\/50').length,sec=Math.round((Date.now()-(t0||Date.now()))/1000);
-    const st=err===0?(mistakes<=1?3:2):err<=2?1:0;
-    $('report-subtitle').textContent='⭐'.repeat(st)+'☆'.repeat(3-st)+' | الوقت '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')+' | أخطاء التوصيل '+mistakes;
-  });
-  window.addEventListener('load',()=>{
-    try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(!d||(!d.b.length&&!d.w.length))return;
-      restoring=true;
-      d.b.filter(x=>MS.includes(x.t)).forEach(x=>{if(dinSlots[x.s]&&!dinSlots[x.s].userData.occupied)mountBreakerOnSlot(dinSlots[x.s],x.t);
-        const b=mountedBreakers.find(q=>q.slotIndex===x.s);if(b&&b.togglePivot&&b.isOn!==x.o){b.isOn=x.o;b.togglePivot.rotation.x=x.o?-0.35:0.35;}});
-      d.w.forEach(x=>{const A=terminals.find(t=>t.userData.id===x.f),B=terminals.find(t=>t.userData.id===x.t);if(A&&B)createWireConnection(A,B,x.c);});
-      restoring=false;showToast('تم استرجاع تقدمك السابق 💾','info');
-    }catch(e){restoring=false;}
-    layoutCanvas();
-  });
-  addEventListener('orientationchange',()=>setTimeout(layoutCanvas,300));
-})();
+// ============================================================
+// 0. بيانات المكونات (نقية بلا THREE) - تُستخدم في المحاكاة أيضاً
+// ============================================================
+//#DATA-START
+const SPECS = {
+    DC_PV: { title: 'DC MCB 2P', sub: '1000V DC · 32A', ar: 'قاطع ألواح', hex: '#f59e0b', accent: 0xf59e0b, body: 0xe8ecf1, w: 1.24, kind: 'mcb', toggle: true, handleW: 0.9,
+        pins: [ { id: 'IN+', l: '+', dx: -0.32, dy: 0.95, c: 0xef4444 }, { id: 'IN-', l: '-', dx: 0.32, dy: 0.95, c: 0x3b82f6 },
+                { id: 'OUT+', l: '+', dx: -0.32, dy: -0.95, c: 0xef4444 }, { id: 'OUT-', l: '-', dx: 0.32, dy: -0.95, c: 0x3b82f6 } ] },
+    SPD: { title: 'DC SPD', sub: '40kA · Type 2', ar: 'مانع صواعق', hex: '#ef4444', accent: 0xef4444, body: 0xd5dae2, w: 1.24, kind: 'spd', toggle: false,
+        pins: [ { id: 'DCP', l: 'DC+', dx: -0.32, dy: 0.95, c: 0xef4444 }, { id: 'DCN', l: 'DC-', dx: 0.32, dy: 0.95, c: 0x3b82f6 },
+                { id: 'PE', l: 'PE', dx: 0, dy: -0.95, c: 0x22c55e } ] },
+    RCCB: { title: 'RCCB 2P', sub: '40A · 30mA', ar: 'أمان حياة', hex: '#10b981', accent: 0x10b981, body: 0xeef1f5, w: 1.24, kind: 'rccb', toggle: true, handleW: 0.9,
+        pins: [ { id: 'L', l: 'L', dx: -0.32, dy: 0.95, c: 0xef4444 }, { id: 'N', l: 'N', dx: 0.32, dy: 0.95, c: 0x3b82f6 },
+                { id: 'LO', l: 'L', dx: -0.32, dy: -0.95, c: 0xef4444 }, { id: 'NO', l: 'N', dx: 0.32, dy: -0.95, c: 0x3b82f6 } ] },
+    TIMER: { title: 'TIMER', sub: '24H · 220V', ar: 'مؤقت زمني', hex: '#6366f1', accent: 0x6366f1, body: 0xdfe5ec, w: 1.24, kind: 'timer', toggle: true, customNoseFace: true,
+        pins: [ { id: 'L', l: 'L', dx: -0.32, dy: 0.95, c: 0xef4444 }, { id: 'N', l: 'N', dx: 0.32, dy: 0.95, c: 0x3b82f6 },
+                { id: 'LO', l: 'OUT', dx: -0.32, dy: -0.95, c: 0xef4444 }, { id: 'NO', l: 'N', dx: 0.32, dy: -0.95, c: 0x3b82f6 } ] },
+    CONTACTOR: { title: 'CONTACTOR', sub: '40A · 2P · 220V', ar: 'كونتاكتور', hex: '#a855f7', accent: 0xa855f7, body: 0x2f3745, nose: 0x434f63, dark: true, w: 1.24, kind: 'contactor', toggle: false, noseH: 0.74, noseY: -0.28,
+        pins: [ { id: 'L1', l: 'L1', dx: -0.32, dy: 0.95, c: 0xef4444 }, { id: 'L2', l: 'L2', dx: 0.32, dy: 0.95, c: 0x3b82f6 },
+                { id: 'T1', l: 'T1', dx: -0.32, dy: -0.95, c: 0xef4444 }, { id: 'T2', l: 'T2', dx: 0.32, dy: -0.95, c: 0x3b82f6 },
+                { id: 'A1', l: 'A1', dx: -0.32, dy: 0.5, c: 0xa855f7, coil: true }, { id: 'A2', l: 'A2', dx: 0.32, dy: 0.5, c: 0xa855f7, coil: true } ] },
+    MCB_1P: { title: 'MCB C16', sub: '1P · 16A', ar: 'قاطع فرعي', hex: '#06b6d4', accent: 0x06b6d4, body: 0xeef1f5, w: 0.9, kind: 'mcb', toggle: true, handleW: 0.5,
+        pins: [ { id: 'IN', l: '1', dx: 0, dy: 0.95, c: 0xef4444 }, { id: 'OUT', l: '2', dx: 0, dy: -0.95, c: 0xef4444 } ] },
+    PILOT_LAMP: { title: 'TEST LAMP', sub: '220V LED', ar: 'لمبة فحص', hex: '#84cc16', accent: 0x84cc16, body: 0x1e293b, dark: true, w: 1.24, kind: 'lamp', toggle: false, noNose: true,
+        pins: [ { id: 'X1', l: 'X1', dx: 0, dy: 0.95, c: 0xef4444 }, { id: 'X2', l: 'X2', dx: 0, dy: -0.95, c: 0x3b82f6 } ] }
+};
+const GROUPS = [
+    { id: 'INV_DC', title: 'تغذية الإنفرتر DC', x: -6.0, y: 3.6, pins: [ { id: 'INV_PV_POS', l: 'DC+', c: 0xef4444 }, { id: 'INV_PV_NEG', l: 'DC-', c: 0x3b82f6 } ] },
+    { id: 'PV_IN', title: 'مدخل الألواح PV', x: -6.0, y: 0.0, pins: [ { id: 'PV_POS', l: 'PV+', c: 0xef4444 }, { id: 'PV_NEG', l: 'PV-', c: 0x3b82f6 } ] },
+    { id: 'GND_BAR', title: 'بارة التأريض PE', x: -6.0, y: -3.5, pins: [ { id: 'GND_1', l: 'PE', c: 0x22c55e }, { id: 'GND_2', l: 'PE', c: 0x22c55e }, { id: 'GND_3', l: 'PE', c: 0x22c55e } ] },
+    { id: 'AC_IN', title: 'مخرج الإنفرتر 220V', x: 6.0, y: 3.6, pins: [ { id: 'AC_IN_L', l: 'L', c: 0xef4444 }, { id: 'AC_IN_N', l: 'N', c: 0x3b82f6 } ] },
+    { id: 'N_BAR', title: 'بارة النيوترال N', x: 6.0, y: 0.0, pins: [ { id: 'N_BAR_1', l: 'N', c: 0x3b82f6 }, { id: 'N_BAR_2', l: 'N', c: 0x3b82f6 }, { id: 'N_BAR_3', l: 'N', c: 0x3b82f6 }, { id: 'N_BAR_4', l: 'N', c: 0x3b82f6 } ] },
+    { id: 'HOME_OUT', title: 'أحمال المنزل', x: 6.0, y: -3.5, pins: [ { id: 'HOME_L', l: 'L', c: 0xef4444 }, { id: 'HOME_N', l: 'N', c: 0x3b82f6 } ] }
+];
+//#DATA-END
+
+// ============================================================
+// 1. الحالة العامة
+// ============================================================
+let sunOn = true;
+const terminals = [];
+const termById = new Map();
+const wires = [];
+const mountedBreakers = [];
+const tripLog = [];
+let tripsThisUpdate = [];
+function onTrip(b, f) {
+    b.isOn = false;
+    const txt = faultShort(f);
+    tripLog.unshift(`${b.title}: ${txt}`);
+    tripsThisUpdate.push(`⚡ فصل ${b.title} تلقائياً — ${txt}`);
+}
+
+// ============================================================
+// 2. محرك المحاكاة الكهربائية (شبكة اتصال حقيقية)
+// ============================================================
+//#SIM-START
+const ROLE = { PV_POS: 'DC+', PV_NEG: 'DC-', AC_IN_L: 'L', AC_IN_N: 'N', GND_1: 'PE', GND_2: 'PE', GND_3: 'PE' };
+const ROLE_NAME = { 'DC+': 'موجب الألواح (PV+)', 'DC-': 'سالب الألواح (PV-)', 'L': 'خط الحار AC', 'N': 'النيوترال', 'PE': 'الأرضي' };
+const FAULT_INFO = {
+    'DC+|DC-': { type: 'dc_short', cands: ['DC_PV'] },
+    'L|N': { type: 'ac_short', cands: ['MCB_1P'] },
+    'L|PE': { type: 'earth', cands: ['RCCB'] },
+    'N|PE': { type: 'earth', cands: ['RCCB'] }
+};
+function faultShort(f) {
+    const w = { dc_short: 'قصر على خط DC', ac_short: 'قصر AC', earth: 'تسريب أرضي', mix: 'خلط دوائر' }[f.type];
+    return `${w} (${ROLE_NAME[f.a]} ↔ ${ROLE_NAME[f.b]})`;
+}
+function buildNet(forceOpen, coil, allClosed) {
+    const parent = new Map();
+    terminals.forEach(t => parent.set(t.userData.id, t.userData.id));
+    const find = a => { let r = a; let n = 0; while (parent.get(r) !== r && n++ < 500) { r = parent.get(r); if (r === undefined) return a; } return r; };
+    const union = (a, b) => { if (!parent.has(a) || !parent.has(b)) return; const ra = find(a), rb = find(b); if (ra !== rb) parent.set(ra, rb); };
+    ['GND_2', 'GND_3'].forEach(i => union('GND_1', i));
+    ['N_BAR_2', 'N_BAR_3', 'N_BAR_4'].forEach(i => union('N_BAR_1', i));
+    wires.forEach(w => union(w.from, w.to));
+    mountedBreakers.forEach(b => {
+        const id = b.id;
+        const closed = (allClosed || b.isOn) && !forceOpen.has(b);
+        switch (b.type) {
+            case 'DC_PV': if (closed) { union(id('IN+'), id('OUT+')); union(id('IN-'), id('OUT-')); } break;
+            case 'RCCB': if (closed) { union(id('L'), id('LO')); union(id('N'), id('NO')); } break;
+            case 'MCB_1P': if (closed) union(id('IN'), id('OUT')); break;
+            case 'TIMER': union(id('N'), id('NO')); if (closed) union(id('L'), id('LO')); break;
+            case 'CONTACTOR': if (coil.get(b)) { union(id('L1'), id('T1')); union(id('L2'), id('T2')); } break;
+        }
+    });
+    return find;
+}
+function solve(forceOpen, sun, allClosed) {
+    forceOpen = forceOpen || new Set();
+    if (sun === undefined) sun = sunOn;
+    const coil = new Map();
+    mountedBreakers.forEach(b => { if (b.type === 'CONTACTOR') coil.set(b, false); });
+    let f, dcOk = false;
+    for (let i = 0; i < 8; i++) {
+        f = buildNet(forceOpen, coil, allClosed);
+        dcOk = !!sun && f('PV_POS') === f('INV_PV_POS') && f('PV_NEG') === f('INV_PV_NEG') && f('PV_POS') !== f('PV_NEG');
+        const hot = f('AC_IN_L'), neu = f('AC_IN_N');
+        let changed = false;
+        coil.forEach((v, b) => {
+            const a1 = f(b.id('A1')), a2 = f(b.id('A2'));
+            const e = dcOk && hot !== neu && ((a1 === hot && a2 === neu) || (a1 === neu && a2 === hot));
+            if (e !== v) { coil.set(b, e); changed = true; }
+        });
+        if (!changed) break;
+    }
+    const hot = f('AC_IN_L'), neu = f('AC_IN_N');
+    const rolesByRoot = {};
+    Object.keys(ROLE).forEach(id => { const r = f(id); (rolesByRoot[r] = rolesByRoot[r] || new Set()).add(ROLE[id]); });
+    const live = { 'DC+': !!sun, 'DC-': !!sun, 'L': dcOk, 'N': dcOk, 'PE': true };
+    const faults = [];
+    Object.values(rolesByRoot).forEach(set => {
+        const arr = [...set].sort();
+        for (let i = 0; i < arr.length; i++) for (let j = i + 1; j < arr.length; j++) {
+            const key = arr[i] + '|' + arr[j];
+            const info = FAULT_INFO[key] || { type: 'mix', cands: [] };
+            faults.push({ key, a: arr[i], b: arr[j], type: info.type, cands: info.cands, active: live[arr[i]] && live[arr[j]] });
+        }
+    });
+    const shortAC = faults.some(x => x.active && x.type === 'ac_short');
+    const powered = dcOk && !shortAC;
+    const coilF = new Map(); coil.forEach((v, b) => coilF.set(b, v && powered));
+    const pair = (x, y) => powered && hot !== neu && ((x === hot && y === neu) || (x === neu && y === hot));
+    const homeOn = pair(f('HOME_L'), f('HOME_N'));
+    const lamps = new Map();
+    mountedBreakers.forEach(b => { if (b.type === 'PILOT_LAMP') lamps.set(b, pair(f(b.id('X1')), f(b.id('X2')))); });
+    return { net: f, dcOk, powered, hot, neu, homeOn, coil: coilF, lamps, faults, shortAC,
+             hazard: faults.some(x => x.active), loadKW: homeOn ? 1.4 : 0 };
+}
+function resolveFaults() {
+    let s = solve();
+    for (let i = 0; i < 6; i++) {
+        let tripped = false;
+        for (const f of s.faults.filter(x => x.active)) {
+            for (const b of mountedBreakers) {
+                if (!b.isOn || !f.cands.includes(b.type)) continue;
+                const s2 = solve(new Set([b]));
+                if (!s2.faults.some(g => g.key === f.key && g.active)) { onTrip(b, f); tripped = true; break; }
+            }
+            if (tripped) break;
+        }
+        if (!tripped) break;
+        s = solve();
+    }
+    return s;
+}
+function protects(b, A, B) {
+    const s1 = solve(new Set(), true, true), s2 = solve(new Set([b]), true, true);
+    return s1.net(A) === s1.net(B) && s2.net(A) !== s2.net(B);
+}
+function faultText(f) {
+    return `🔥 توصيل خاطئ: ${ROLE_NAME[f.a]} موصول مع ${ROLE_NAME[f.b]} — ` + faultShort(f).split(' (')[0];
+}
+function inspect() {
+    const items = []; const add = (lvl, t) => items.push({ lvl, t });
+    const s = solve(new Set(), true, true);
+    const by = t => mountedBreakers.filter(b => b.type === t);
+    s.faults.forEach(f => add('err', faultText(f)));
+
+    const dc = by('DC_PV')[0];
+    if (!dc) add('err', '❌ ينقص قاطع DC MCB لفصل الألواح وحماية خط الـ DC.');
+    else if (protects(dc, 'PV_POS', 'INV_PV_POS') && protects(dc, 'PV_NEG', 'INV_PV_NEG')) add('ok', '✅ قاطع DC موصول على التسلسل مع قطبي الألواح (+/-).');
+    else add('err', '❌ قاطع DC ليس على التسلسل: PV+ ➔ IN+ ثم OUT+ ➔ DC+ الإنفرتر (وكذلك السالب).');
+
+    const spd = by('SPD')[0];
+    if (!spd) add('warn', '⚠️ ينقص مانع الصواعق DC SPD لحماية الإنفرتر من الصواعق.');
+    else {
+        const n = s.net;
+        if (n(spd.id('DCP')) === n('PV_POS') && n(spd.id('DCN')) === n('PV_NEG') && n(spd.id('PE')) === n('GND_1')) add('ok', '✅ مانع الصواعق موصول على خط DC (+/-) ومؤرَّض إلى بارة PE.');
+        else add('warn', '⚠️ مانع الصواعق غير مكتمل التوصيل: DC+ و DC- على خط الألواح، و PE إلى بارة التأريض.');
+    }
+
+    const rc = by('RCCB')[0];
+    if (!rc) add('err', '❌ ينقص قاطع أمان الحياة RCCB (حماية الأشخاص من الصعق).');
+    else if (protects(rc, 'AC_IN_L', 'HOME_L')) add('ok', '✅ RCCB على التسلسل بين الإنفرتر وخط المنزل.');
+    else add('err', '❌ خط المنزل لا يمر عبر RCCB (أو غير مكتمل): L الإنفرتر ➔ RCCB ➔ بقية الدائرة.');
+
+    const mcb = by('MCB_1P')[0];
+    if (!mcb) add('warn', '⚠️ أضف قاطعاً فرعياً 1P MCB لحماية خط المنزل.');
+    else if (protects(mcb, 'AC_IN_L', 'HOME_L')) add('ok', '✅ القاطع الفرعي يحمي خط المنزل.');
+    else add('warn', '⚠️ القاطع الفرعي ليس على خط تغذية المنزل (قبل HOME L).');
+
+    if (!wires.some(w => /^GND/.test(w.from) || /^GND/.test(w.to))) add('warn', '⚠️ بارة التأريض غير مستخدمة.');
+    by('CONTACTOR').forEach(b => { if (!s.coil.get(b)) add('warn', '⚠️ ملف الكونتاكتور A1/A2 غير مغذّى (من خرج التايمر + النيوترال).'); else add('ok', '✅ ملف الكونتاكتور مغذّى والكونتاكتور مغلق.'); });
+    s.lamps.forEach(v => add(v ? 'ok' : 'warn', v ? '✅ لمبة الفحص مضاءة.' : '⚠️ لمبة الفحص لا تعمل: X1 للحار و X2 للنيوترال.'));
+    if (s.homeOn) add('ok', '✅ أحمال المنزل مغذّاة بالتيار.'); else add('err', '❌ أحمال المنزل غير مغذّاة (HOME L / HOME N).');
+    const offs = mountedBreakers.filter(b => SPECS[b.type].toggle && !b.isOn).map(b => b.title);
+    if (offs.length) add('info', 'ℹ️ مفصولة حالياً: ' + offs.join('، '));
+    tripLog.slice(0, 3).forEach(t => add('warn', '⚡ فصل تلقائي سابق — ' + t));
+    const level = items.some(i => i.lvl === 'err') ? 'err' : items.some(i => i.lvl === 'warn') ? 'warn' : 'ok';
+    return { items, level, s };
+}
+//#SIM-END
+
+// ============================================================
+// 3. الصوتيات
+// ============================================================
+let audioInitialized = false, clickSynth, snapSynth, successSynth;
+function initAudio() {
+    if (audioInitialized || typeof Tone === 'undefined') return;
+    try {
+        Tone.start();
+        clickSynth = new Tone.MembraneSynth({ pitchDecay: 0.01, octaves: 2, envelope: { attack: 0.001, decay: 0.05, sustain: 0 } }).toDestination();
+        snapSynth = new Tone.NoiseSynth({ noise: { type: 'white' }, envelope: { attack: 0.001, decay: 0.06, sustain: 0 } }).toDestination();
+        successSynth = new Tone.PolySynth(Tone.Synth).toDestination();
+        audioInitialized = true;
+    } catch (e) { console.warn('Audio init skipped:', e); }
+}
+function playSnapSound() { if (!audioInitialized) initAudio(); try { if (snapSynth) snapSynth.triggerAttackRelease('16n'); if (clickSynth) clickSynth.triggerAttackRelease('C3', '32n'); } catch (e) {} }
+function playWireSound() { if (!audioInitialized) initAudio(); try { if (clickSynth) clickSynth.triggerAttackRelease('G4', '32n'); } catch (e) {} }
+function playResultSound(ok) { if (!audioInitialized) initAudio(); try { if (!successSynth) return; successSynth.triggerAttackRelease(ok ? ['C4', 'E4', 'G4', 'B4'] : ['C2', 'Db2'], ok ? '8n' : '4n'); } catch (e) {} }
+
+// ============================================================
+// 4. المتغيرات العامة للمشهد
+// ============================================================
+let scene, camera, renderer, raycaster, mouse, clock;
+let currentMode = 'view', selectedComponentType = 'DC_PV', selectedWireColor = '#ef4444';
+const dinSlots = [];
+let selectedTerminal = null, highlightRing = null, hoverSlot = null, maxAniso = 1;
+let isDragging = false, isPanning = false, previousMousePosition = { x: 0, y: 0 };
+let cameraAngle = { theta: 0, phi: Math.PI / 2.1 }, cameraRadius = 27;
+const cameraTarget = new THREE.Vector3(0, 1.6, 0);
+let houseWindowsMat, houseLight, porchMat, invScreenMat, invCtx, invTex, invKey = '';
+let sunLight, hemiLight, fillLight, sunMesh, moonMesh, faultLight;
+let simState = null;
+const FLOOR_Y = -6.2;
+
+const darkMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.85 });
+const metalMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.9, roughness: 0.2 });
+const invisMat = new THREE.MeshBasicMaterial({ visible: false });
+const particleGeo = new THREE.SphereGeometry(0.075, 8, 8);
+const PMATS = {
+    dcp: new THREE.MeshBasicMaterial({ color: 0xfca5a5 }), dcn: new THREE.MeshBasicMaterial({ color: 0x93c5fd }),
+    l: new THREE.MeshBasicMaterial({ color: 0xfde047 }), n: new THREE.MeshBasicMaterial({ color: 0x67e8f9 })
+};
+
+// ============================================================
+// 5. أدوات مساعدة (نسيج، هندسة)
+// ============================================================
+function hexStr(n) { return '#' + n.toString(16).padStart(6, '0'); }
+function canvasTex(w, h, draw) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const ctx = c.getContext('2d'); draw(ctx, w, h);
+    const t = new THREE.CanvasTexture(c); t.anisotropy = maxAniso; return t;
+}
+function createTextTexture(text, bg, fg, w = 256, h = 64, fs = 24) {
+    return canvasTex(w, h, (ctx) => {
+        if (bg) { ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h); }
+        ctx.fillStyle = fg; ctx.font = `bold ${fs}px Cairo, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        const lines = text.split('\n');
+        lines.forEach((line, i) => ctx.fillText(line, w / 2, h / 2 + (i - (lines.length - 1) / 2) * (fs + 6)));
+    });
+}
+function bevelBox(w, h, d, b = 0.04) {
+    const s = new THREE.Shape(); const hw = w / 2 - b, hh = h / 2 - b;
+    s.moveTo(-hw, -hh); s.lineTo(hw, -hh); s.lineTo(hw, hh); s.lineTo(-hw, hh); s.lineTo(-hw, -hh);
+    const g = new THREE.ExtrudeGeometry(s, { depth: Math.max(0.001, d - 2 * b), bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelSegments: 2, curveSegments: 1 });
+    g.translate(0, 0, -(d - 2 * b) / 2); return g;
+}
+function disposeObject(o) {
+    o.traverse(n => {
+        if (n.geometry) n.geometry.dispose();
+        if (n.material && n.material !== darkMat && n.material !== metalMat && n.material !== invisMat) {
+            if (n.material.map) n.material.map.dispose();
+            n.material.dispose();
+        }
+    });
+}
+function mk(geo, mat, x = 0, y = 0, z = 0, shadow = false) {
+    const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); if (shadow) { m.castShadow = true; m.receiveShadow = true; } return m;
+}
+const stdMat = (c, r = 0.5, m = 0.1) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
+
+// ============================================================
+// 6. تهيئة المشهد
+// ============================================================
+function init3D() {
+    const container = document.getElementById('canvas-container');
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x16233a);
+    scene.fog = new THREE.FogExp2(0x16233a, 0.007);
+    camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 200);
+    updateCameraPosition();
+
+    renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+    maxAniso = renderer.capabilities.getMaxAnisotropy();
+
+    hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 0.6); scene.add(hemiLight);
+    sunLight = new THREE.DirectionalLight(0xfff4e0, 0.95);
+    sunLight.position.set(12, 18, 20); sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(2048, 2048);
+    const sc = sunLight.shadow.camera; sc.left = -24; sc.right = 24; sc.top = 24; sc.bottom = -24; sc.near = 5; sc.far = 80;
+    sunLight.shadow.bias = -0.0005; scene.add(sunLight);
+    fillLight = new THREE.PointLight(0x38bdf8, 0.45, 60); fillLight.position.set(-14, 8, 14); scene.add(fillLight);
+    faultLight = new THREE.PointLight(0xff2222, 0, 18); faultLight.position.set(0, 0, 4); scene.add(faultLight);
+
+    buildRoom(); buildEnclosure(); buildDinRailsAndSlots(); buildTerminalGroups(); buildEcosystem();
+
+    highlightRing = new THREE.Mesh(new THREE.RingGeometry(0.2, 0.3, 32), new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide }));
+    highlightRing.visible = false; scene.add(highlightRing);
+
+    raycaster = new THREE.Raycaster(); mouse = new THREE.Vector2(); clock = new THREE.Clock();
+    setupEvents();
+}
+
+// ---------- الغرفة (جدار + أرضية) ----------
+function buildRoom() {
+    const wt = canvasTex(512, 512, (c, w, h) => {
+        c.fillStyle = '#2b3a50'; c.fillRect(0, 0, w, h);
+        for (let i = 0; i < 5000; i++) { const v = 40 + Math.random() * 40; c.fillStyle = `rgba(${v + 20},${v + 35},${v + 60},0.18)`; c.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
+    });
+    wt.wrapS = wt.wrapT = THREE.RepeatWrapping; wt.repeat.set(8, 6);
+    const wall = mk(new THREE.PlaneGeometry(100, 44), new THREE.MeshStandardMaterial({ map: wt, roughness: 0.95 }), 0, FLOOR_Y + 22, -1.6); wall.receiveShadow = true; scene.add(wall);
+    const ft = canvasTex(256, 256, (c, w, h) => {
+        c.fillStyle = '#334155'; c.fillRect(0, 0, w, h); c.strokeStyle = '#1e293b'; c.lineWidth = 3; c.strokeRect(0, 0, w, h);
+        for (let i = 0; i < 1500; i++) { c.fillStyle = `rgba(255,255,255,${Math.random() * 0.05})`; c.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
+    });
+    ft.wrapS = ft.wrapT = THREE.RepeatWrapping; ft.repeat.set(30, 16);
+    const floor = mk(new THREE.PlaneGeometry(100, 50), new THREE.MeshStandardMaterial({ map: ft, roughness: 0.8 }), 0, FLOOR_Y, 23); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+    // شمس وقمر
+    sunMesh = mk(new THREE.SphereGeometry(0.9, 24, 24), new THREE.MeshBasicMaterial({ color: 0xfde047 }), -15, 10.5, -1.2); scene.add(sunMesh);
+    moonMesh = mk(new THREE.SphereGeometry(0.7, 24, 24), new THREE.MeshBasicMaterial({ color: 0xe2e8f0 }), -15, 10.5, -1.2); moonMesh.visible = false; scene.add(moonMesh);
+}
+
+// ---------- هيكل الطبلون ----------
+function buildEnclosure() {
+    const g = new THREE.Group();
+    const bw = 13.6, bh = 11.4, bd = 1.8;
+    const plate = mk(new THREE.BoxGeometry(bw, bh, 0.25), stdMat(0xd9822b, 0.45, 0.35), 0, 0, -1.35, true); g.add(plate);
+    const frameMat = stdMat(0xcfd4d8, 0.35, 0.25);
+    [[0, bh / 2 + 0.1, -0.6, bw + 0.9, 0.45], [0, -bh / 2 - 0.1, -0.6, bw + 0.9, 0.45]].forEach(a => { const m = mk(bevelBox(a[3], a[4], bd, 0.05), frameMat, a[0], a[1], a[2], true); g.add(m); });
+    [-1, 1].forEach(sx => { const m = mk(bevelBox(0.45, bh + 0.65, bd, 0.05), frameMat, sx * (bw / 2 + 0.1), 0, -0.6, true); g.add(m); });
+    // براغي زوايا
+    [[-6.3, 5.2], [6.3, 5.2], [-6.3, -5.2], [6.3, -5.2]].forEach(p => { const sc = mk(new THREE.CylinderGeometry(0.14, 0.14, 0.06, 16), metalMat, p[0], p[1], -1.2); sc.rotation.x = Math.PI / 2; g.add(sc); });
+    // مجاري الأسلاك المشقوقة
+    const dt = canvasTex(880, 40, (c, w, h) => { c.fillStyle = '#64748b'; c.fillRect(0, 0, w, h); c.fillStyle = '#1e293b'; for (let x = 6; x < w; x += 16) c.fillRect(x, 5, 7, h - 10); });
+    [-4.6, 0, 4.6].forEach(y => g.add(mk(new THREE.BoxGeometry(11.0, 0.42, 0.55), new THREE.MeshStandardMaterial({ map: dt, roughness: 0.7 }), 0, y, -1.0, true)));
+    // ملصقات
+    const nameTex = createTextTexture('SOLAR DISTRIBUTION BOARD  ·  1000V DC / 230V AC  ·  IP65', '#0f172a', '#38bdf8', 760, 64, 24);
+    g.add(mk(new THREE.PlaneGeometry(7.4, 0.62), new THREE.MeshBasicMaterial({ map: nameTex }), 0, bh / 2 + 0.1, 0.32));
+    const warn = canvasTex(256, 128, (c, w, h) => {
+        c.fillStyle = '#facc15'; c.fillRect(0, 0, w, h); c.fillStyle = '#0f172a';
+        c.beginPath(); c.moveTo(50, 105); c.lineTo(85, 25); c.lineTo(120, 105); c.closePath(); c.lineWidth = 6; c.strokeStyle = '#0f172a'; c.stroke();
+        c.font = 'bold 44px Cairo'; c.textAlign = 'center'; c.fillText('⚡', 85, 88);
+        c.font = 'bold 22px Cairo'; c.textAlign = 'left'; c.fillText('DANGER', 135, 55); c.font = 'bold 18px Cairo'; c.fillText('1000V DC', 135, 85);
+    });
+    g.add(mk(new THREE.PlaneGeometry(1.7, 0.85), new THREE.MeshBasicMaterial({ map: warn }), 0, -5.2, -1.2));
+    // غلاندات الكابلات
+    [-4.2, -1.4, 1.4, 4.2].forEach(x => { const gl = mk(new THREE.CylinderGeometry(0.2, 0.24, 0.5, 16), darkMat, x, -bh / 2 - 0.5, -0.6); g.add(gl); });
+    scene.add(g);
+}
+
+function buildDinRailsAndSlots() {
+    const railMat = new THREE.MeshStandardMaterial({ color: 0xa8b3c2, metalness: 0.85, roughness: 0.25 });
+    let gi = 0;
+    [2.3, -2.3].forEach((ry, ri) => {
+        scene.add(mk(new THREE.BoxGeometry(11.0, 0.9, 0.2), railMat, 0, ry, -1.12));
+        [0.42, -0.42].forEach(d => scene.add(mk(new THREE.BoxGeometry(11.0, 0.12, 0.28), railMat, 0, ry + d, -1.06)));
+        for (let i = 0; i < 8; i++) {
+            const x = -4.62 + i * 1.32;
+            const mat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0, depthWrite: false });
+            const s = mk(new THREE.BoxGeometry(1.26, 2.5, 0.12), mat, x, ry, -0.5);
+            s.userData = { isSlot: true, slotIndex: gi, railIndex: ri, x, y: ry, occupied: false };
+            scene.add(s); dinSlots.push(s); gi++;
+        }
+    });
+}
+
+// ---------- أطراف التوصيل ----------
+function createScrewTerminal(x, y, z, id, label, colorHex) {
+    const group = new THREE.Group();
+    const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.12, 20), stdMat(colorHex, 0.4)); ring.rotation.x = Math.PI / 2; group.add(ring);
+    const head = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.16, 20), metalMat); head.rotation.x = Math.PI / 2; group.add(head);
+    group.add(mk(new THREE.BoxGeometry(0.15, 0.032, 0.03), darkMat, 0, 0, 0.082));
+    group.add(mk(new THREE.BoxGeometry(0.032, 0.15, 0.03), darkMat, 0, 0, 0.082));
+    const hit = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 12), invisMat);
+    hit.position.set(x, y, z);
+    hit.userData = { isTerminal: true, id, label, worldPos: new THREE.Vector3(x, y, z + 0.1) };
+    hit.add(group);
+    return hit;
+}
+function buildTerminalGroups() {
+    GROUPS.forEach(gr => {
+        const n = gr.pins.length, sp = 0.55, h = n * sp + 0.3;
+        scene.add(mk(bevelBox(0.9, h, 0.4, 0.04), darkMat, gr.x, gr.y, -0.92, true));
+        scene.add(mk(new THREE.PlaneGeometry(1.5, 0.34), new THREE.MeshBasicMaterial({ map: createTextTexture(gr.title, '#0f172a', '#f8fafc', 300, 56, 24) }), gr.x, gr.y + h / 2 + 0.22, -0.65));
+        gr.pins.forEach((p, i) => {
+            const dy = ((n - 1) / 2 - i) * sp, py = gr.y + dy;
+            scene.add(mk(bevelBox(0.74, 0.46, 0.36, 0.04), stdMat(p.c, 0.55, 0.05), gr.x, py, -0.9));
+            scene.add(mk(new THREE.PlaneGeometry(0.36, 0.14), new THREE.MeshBasicMaterial({ map: createTextTexture(p.l, hexStr(p.c), '#ffffff', 96, 40, 26) }), gr.x - 0.2, py - 0.16, -0.715));
+            const t = createScrewTerminal(gr.x + 0.12, py + 0.03, -0.62, p.id, p.l + ' — ' + gr.title, p.c);
+            scene.add(t); terminals.push(t); termById.set(p.id, t);
+        });
+    });
+}
+
+// ============================================================
+// 7. المنظومة المحيطة (ألواح، بطاريات، إنفرتر، منزل)
+// ============================================================
+function createSolarPanelTexture() {
+    return canvasTex(512, 384, (c, w, h) => {
+        c.fillStyle = '#0b1736'; c.fillRect(0, 0, w, h);
+        const cols = 6, rows = 4, cw = w / cols, ch = h / rows;
+        for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) {
+            const gr = c.createLinearGradient(q * cw, r * ch, q * cw + cw, r * ch + ch);
+            gr.addColorStop(0, '#1d3f7a'); gr.addColorStop(1, '#0f2a55');
+            c.fillStyle = gr; c.fillRect(q * cw + 3, r * ch + 3, cw - 6, ch - 6);
+            c.strokeStyle = 'rgba(180,200,235,0.55)'; c.lineWidth = 1.2;
+            for (let k = 1; k <= 3; k++) { const x = q * cw + 3 + (cw - 6) * k / 4; c.beginPath(); c.moveTo(x, r * ch + 3); c.lineTo(x, r * ch + ch - 3); c.stroke(); }
+        }
+        const sh = c.createLinearGradient(0, 0, w, h); sh.addColorStop(0, 'rgba(255,255,255,0.14)'); sh.addColorStop(0.5, 'rgba(255,255,255,0)'); sh.addColorStop(1, 'rgba(255,255,255,0.06)');
+        c.fillStyle = sh; c.fillRect(0, 0, w, h);
+    });
+}
+function staticCable(points, colorHex) {
+    const curve = new THREE.CatmullRomCurve3(points, false, 'catmullrom', 0.35);
+    const m = new THREE.Mesh(new THREE.TubeGeometry(curve, 80, 0.055, 8, false), stdMat(colorHex, 0.45, 0.05)); m.castShadow = true; scene.add(m);
+}
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const wpos = id => termById.get(id).userData.worldPos.clone();
+
+function buildEcosystem() {
+    // ----- الألواح الشمسية (حامل أرضي) -----
+    const pv = new THREE.Group(); pv.position.set(-12.6, -3.6, 0.6);
+    const ptex = createSolarPanelTexture();
+    const frameM = new THREE.MeshStandardMaterial({ color: 0xb8c0cc, metalness: 0.85, roughness: 0.3 });
+    const glassM = new THREE.MeshPhysicalMaterial({ map: ptex, roughness: 0.12, metalness: 0.35, clearcoat: 1, clearcoatRoughness: 0.08 });
+    for (let i = 0; i < 2; i++) {
+        const pg = new THREE.Group(); pg.position.x = (i - 0.5) * 3.4; pg.rotation.x = -0.42;
+        pg.add(mk(bevelBox(3.2, 2.3, 0.12, 0.03), frameM, 0, 0, 0, true));
+        pg.add(mk(new THREE.PlaneGeometry(3.04, 2.14), glassM, 0, 0, 0.065));
+        pg.add(mk(new THREE.BoxGeometry(0.5, 0.3, 0.1), darkMat, 0.9, 1.0, -0.1));
+        pv.add(pg);
+    }
+    const legMat = stdMat(0x94a3b8, 0.4, 0.8);
+    [-3.3, 0, 3.3].forEach(x => {
+        pv.add(mk(new THREE.CylinderGeometry(0.06, 0.06, 1.55, 10), legMat, x, -1.825, 0.5, true));
+        pv.add(mk(new THREE.CylinderGeometry(0.06, 0.06, 3.65, 10), legMat, x, -0.775, -0.55, true));
+    });
+    pv.add(mk(new THREE.BoxGeometry(6.8, 0.08, 0.08), legMat, 0, -1.1, 0.5));
+    scene.add(pv);
+    scene.add(mk(new THREE.PlaneGeometry(4.2, 0.46), new THREE.MeshBasicMaterial({ map: createTextTexture('☀️ PV ARRAY · 2 × 550W', '#0f172a', '#38bdf8', 420, 48, 22) }), -12.6, -0.4, 1.3));
+    const pP = wpos('PV_POS'), pN = wpos('PV_NEG');
+    staticCable([V(-10.9, -4.2, 0.3), V(-9.6, -3.0, 0.0), V(-8.3, -1.0, -0.5), V(-7.3, pP.y, -0.7), pP], 0xef4444);
+    staticCable([V(-10.9, -4.45, 0.3), V(-9.6, -3.3, 0.0), V(-8.3, -1.3, -0.5), V(-7.3, pN.y, -0.7), pN], 0x3b82f6);
+
+    // ----- الإنفرتر الهجين -----
+    const inv = new THREE.Group(); inv.position.set(0, 8.9, -0.9);
+    inv.add(mk(bevelBox(4.2, 3.0, 0.9, 0.08), stdMat(0xf1f5f9, 0.3, 0.15), 0, 0, 0, true));
+    inv.add(mk(bevelBox(3.9, 2.55, 0.1, 0.04), stdMat(0x0b1220, 0.2, 0.4), 0, -0.05, 0.46));
+    for (let i = 0; i < 6; i++) inv.add(mk(new THREE.BoxGeometry(3.6, 0.04, 0.05), darkMat, 0, 1.25 - i * 0.08, 0.46));
+    invCtx = null;
+    const ic = document.createElement('canvas'); ic.width = 320; ic.height = 160; invCtx = ic.getContext('2d');
+    invTex = new THREE.CanvasTexture(ic); invTex.anisotropy = maxAniso;
+    invScreenMat = new THREE.MeshBasicMaterial({ map: invTex });
+    inv.add(mk(new THREE.PlaneGeometry(2.1, 1.05), invScreenMat, 0, 0.1, 0.52));
+    [0x22c55e, 0xf59e0b, 0xef4444].forEach((c, i) => inv.add(mk(new THREE.SphereGeometry(0.07, 12, 12), new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: i === 0 ? 0.8 : 0.15 }), -1.55, 0.5 - i * 0.28, 0.53)));
+    for (let i = 0; i < 4; i++) { const b = mk(new THREE.CylinderGeometry(0.1, 0.1, 0.05, 14), stdMat(0x475569), 1.55, 0.55 - i * 0.28, 0.52); b.rotation.x = Math.PI / 2; inv.add(b); }
+    inv.add(mk(new THREE.PlaneGeometry(3.4, 0.4), new THREE.MeshBasicMaterial({ map: createTextTexture('⚡ HYBRID INVERTER 5kW', '#0b1220', '#facc15', 400, 48, 24) }), 0, -1.0, 0.52));
+    [[-1.7, 0xef4444], [-1.3, 0x3b82f6], [1.2, 0xef4444], [1.6, 0x3b82f6]].forEach(a => inv.add(mk(new THREE.CylinderGeometry(0.1, 0.1, 0.35, 14), stdMat(a[1], 0.4), a[0], -1.65, 0)));
+    inv.add(mk(new THREE.BoxGeometry(0.9, 0.3, 0.3), darkMat, 0, -1.6, 0.2));
+    scene.add(inv);
+    scene.add(mk(new THREE.PlaneGeometry(3.4, 0.4), new THREE.MeshBasicMaterial({ map: createTextTexture('الإنفرتر ⚡ DC ➔ AC', '#0f172a', '#f8fafc', 340, 48, 22) }), 0, 10.8, -0.4));
+
+    const dP = wpos('INV_PV_POS'), dN = wpos('INV_PV_NEG');
+    staticCable([V(-1.7, 7.25, -0.9), V(-1.7, 6.6, -0.6), V(-4, 6.45, -0.5), V(-7.5, 6.4, -0.5), V(-8.0, 5.4, -0.6), V(-8.0, 4.4, -0.7), V(-7.2, dP.y, -0.7), dP], 0xef4444);
+    staticCable([V(-1.3, 7.25, -0.9), V(-1.3, 6.4, -0.6), V(-4, 6.25, -0.5), V(-7.3, 6.2, -0.5), V(-7.7, 5.2, -0.6), V(-7.7, 4.0, -0.7), V(-7.0, dN.y, -0.7), dN], 0x3b82f6);
+    const aL = wpos('AC_IN_L'), aN = wpos('AC_IN_N');
+    staticCable([V(1.2, 7.25, -0.9), V(1.2, 6.6, -0.6), V(4, 6.45, -0.5), V(7.5, 6.4, -0.5), V(8.0, 5.4, -0.6), V(8.0, 4.4, -0.7), V(7.2, aL.y, -0.7), aL], 0xef4444);
+    staticCable([V(1.6, 7.25, -0.9), V(1.6, 6.4, -0.6), V(4, 6.25, -0.5), V(7.3, 6.2, -0.5), V(7.7, 5.2, -0.6), V(7.7, 4.0, -0.7), V(7.0, aN.y, -0.7), aN], 0x3b82f6);
+
+    // ----- بنك البطاريات -----
+    [5.6, 8.2].forEach((bx, i) => {
+        const bg = new THREE.Group(); bg.position.set(bx, 8.9, -0.9);
+        bg.add(mk(bevelBox(2.1, 3.0, 0.9, 0.08), stdMat(0x1f2937, 0.4, 0.3), 0, 0, 0, true));
+        bg.add(mk(new THREE.BoxGeometry(1.7, 0.22, 0.06), stdMat(0x0ea5e9, 0.3), 0, 1.2, 0.46));
+        for (let k = 0; k < 5; k++) bg.add(mk(new THREE.BoxGeometry(0.26, 0.5, 0.05), new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x22c55e, emissiveIntensity: k < 4 ? 0.7 : 0.1 }), -0.7 + k * 0.35, 0.4, 0.47));
+        bg.add(mk(new THREE.PlaneGeometry(1.8, 0.5), new THREE.MeshBasicMaterial({ map: createTextTexture('LiFePO4\n51.2V 100Ah', '#1f2937', '#e2e8f0', 280, 80, 22) }), 0, -0.45, 0.47));
+        bg.add(mk(new THREE.CylinderGeometry(0.11, 0.11, 0.25, 12), stdMat(0xef4444), -0.5, -1.62, 0.1));
+        bg.add(mk(new THREE.CylinderGeometry(0.11, 0.11, 0.25, 12), stdMat(0x3b82f6), 0.5, -1.62, 0.1));
+        scene.add(bg);
+    });
+    staticCable([V(2.1, 9.6, -0.8), V(3.3, 9.9, -0.4), V(4.55, 9.6, -0.8)], 0xef4444);
+    staticCable([V(2.1, 9.2, -0.8), V(3.3, 9.5, -0.4), V(4.55, 9.2, -0.8)], 0x3b82f6);
+    staticCable([V(6.65, 9.6, -0.8), V(6.9, 9.8, -0.5), V(7.15, 9.6, -0.8)], 0xef4444);
+
+    // ----- قضيب التأريض -----
+    const gP = wpos('GND_2');
+    scene.add(mk(new THREE.CylinderGeometry(0.07, 0.07, 1.0, 12), stdMat(0xb45309, 0.3, 0.9), -7.7, FLOOR_Y + 0.4, -0.2, true));
+    scene.add(mk(new THREE.BoxGeometry(0.22, 0.14, 0.22), metalMat, -7.7, FLOOR_Y + 0.7, -0.2));
+    staticCable([gP, V(-7.0, -3.7, -0.6), V(-7.7, -4.6, -0.4), V(-7.7, FLOOR_Y + 0.7, -0.2)], 0x22c55e);
+
+    // ----- المنزل -----
+    const house = new THREE.Group(); house.position.set(11.4, FLOOR_Y, 0.4);
+    house.add(mk(bevelBox(4.2, 0.2, 3.4, 0.03), stdMat(0x64748b, 0.9), 0, 0.1, 0, true));
+    house.add(mk(new THREE.BoxGeometry(3.2, 2.2, 2.6), stdMat(0xe8e2d4, 0.8), 0, 1.3, 0, true));
+    const rs = new THREE.Shape(); rs.moveTo(-1.6, 0); rs.lineTo(1.6, 0); rs.lineTo(0, 1.25); rs.lineTo(-1.6, 0);
+    const rg = new THREE.ExtrudeGeometry(rs, { depth: 3.8, bevelEnabled: false }); rg.translate(0, 0, -1.9); rg.rotateY(Math.PI / 2);
+    house.add(mk(rg, stdMat(0x9f1d1d, 0.6), 0, 2.4, 0, true));
+    house.add(mk(new THREE.BoxGeometry(0.4, 0.9, 0.4), stdMat(0x7c2d12, 0.9), 0.9, 3.2, -0.5, true));
+    house.add(mk(bevelBox(0.8, 1.35, 0.1, 0.02), stdMat(0xffffff, 0.5), 0, 0.97 + 0.2, 1.31));
+    house.add(mk(new THREE.BoxGeometry(0.66, 1.22, 0.08), stdMat(0x78350f, 0.6), 0, 1.17, 1.34));
+    house.add(mk(new THREE.SphereGeometry(0.04, 8, 8), metalMat, 0.22, 1.15, 1.4));
+    houseWindowsMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, emissive: 0xfef08a, emissiveIntensity: 0, roughness: 0.15, metalness: 0.2 });
+    [-1.0, 1.0].forEach(wx => {
+        house.add(mk(bevelBox(0.9, 0.9, 0.08, 0.02), stdMat(0xffffff, 0.5), wx, 1.65, 1.31));
+        house.add(mk(new THREE.BoxGeometry(0.74, 0.74, 0.06), houseWindowsMat, wx, 1.65, 1.35));
+        house.add(mk(new THREE.BoxGeometry(0.76, 0.05, 0.08), stdMat(0xffffff), wx, 1.65, 1.38));
+        house.add(mk(new THREE.BoxGeometry(0.05, 0.76, 0.08), stdMat(0xffffff), wx, 1.65, 1.38));
+    });
+    porchMat = new THREE.MeshStandardMaterial({ color: 0x555555, emissive: 0xfde047, emissiveIntensity: 0 });
+    house.add(mk(new THREE.SphereGeometry(0.12, 16, 16), porchMat, 0, 2.05, 1.42));
+    houseLight = new THREE.PointLight(0xfde047, 0, 14); houseLight.position.set(0, 1.6, 2.6); house.add(houseLight);
+    house.add(mk(new THREE.PlaneGeometry(3.4, 0.42), new THREE.MeshBasicMaterial({ map: createTextTexture('🏠 أحمال المنزل 220V', '#0f172a', '#f8fafc', 340, 48, 22) }), 0, 4.15, 0.4));
+    // عداد
+    const meter = new THREE.Group(); meter.position.set(-1.85, 0.95, 0.3);
+    meter.add(mk(new THREE.BoxGeometry(0.34, 0.7, 0.45), stdMat(0xf8fafc, 0.4), 0, 0, 0));
+    meter.add(mk(new THREE.CylinderGeometry(0.12, 0.12, 0.04, 20), stdMat(0x38bdf8, 0.1, 0.3), -0.18, 0.08, 0)); meter.children[1].rotation.z = Math.PI / 2;
+    house.add(meter);
+    // شجرة وشجيرات
+    const tree = new THREE.Group(); tree.position.set(3.6, 0, 0.8);
+    tree.add(mk(new THREE.CylinderGeometry(0.14, 0.2, 1.2, 10), stdMat(0x5b3a1e, 0.9), 0, 0.6, 0, true));
+    [[1.5, 1.2], [1.1, 1.9], [0.7, 2.5]].forEach(a => tree.add(mk(new THREE.ConeGeometry(a[0], 1.3, 12), stdMat(0x15803d, 0.85), 0, a[1] + 0.4, 0, true)));
+    house.add(tree);
+    [[-1.5, 1.5], [1.4, 1.6]].forEach(p => house.add(mk(new THREE.SphereGeometry(0.35, 12, 12), stdMat(0x16a34a, 0.9), p[0], 0.45, p[1], true)));
+    scene.add(house);
+    const hL = wpos('HOME_L'), hN = wpos('HOME_N');
+    staticCable([hL, V(7.6, hL.y - 0.1, -0.6), V(8.8, -4.0, -0.2), V(9.45, -4.7, 0.5)], 0xef4444);
+    staticCable([hN, V(7.6, hN.y - 0.1, -0.6), V(8.8, -4.25, -0.2), V(9.45, -4.9, 0.5)], 0x3b82f6);
+}
+
+// ============================================================
+// 8. القواطع والأجهزة
+// ============================================================
+function makeFaceTexture(cfg) {
+    const W = cfg.w - 0.12, H = 2.28, cw = Math.round(W * 200), ch = Math.round(H * 200);
+    const X = dx => (0.5 + dx / W) * cw, Y = dy => (0.5 - dy / H) * ch;
+    return canvasTex(cw, ch, (c) => {
+        c.fillStyle = hexStr(cfg.body); c.fillRect(0, 0, cw, ch);
+        c.fillStyle = cfg.hex; c.fillRect(0, Y(0.8) - 3, cw, 6); c.fillRect(0, Y(-0.8) - 3, cw, 6);
+        const fg = cfg.dark ? '#e2e8f0' : '#0f172a';
+        c.fillStyle = fg; c.font = 'bold 19px Cairo, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        cfg.pins.forEach(p => { const ly = p.coil ? p.dy - 0.27 : (p.dy > 0 ? p.dy - 0.3 : p.dy + 0.3); c.fillText(p.l, X(p.dx), Y(ly)); });
+        if (cfg.noNose) {
+            c.font = 'bold 20px Cairo, sans-serif'; c.fillText(cfg.title, cw / 2, Y(-0.38));
+            c.font = '600 16px Cairo, sans-serif'; c.fillText(cfg.sub, cw / 2, Y(-0.5));
+        }
+    });
+}
+function makeNoseTexture(cfg, W, noseH) {
+    const cw = Math.round((W - 0.22) * 200), ch = Math.round((noseH - 0.1) * 200);
+    return canvasTex(cw, ch, (c) => {
+        c.fillStyle = hexStr(cfg.nose || cfg.body); c.fillRect(0, 0, cw, ch);
+        c.fillStyle = cfg.dark ? '#f1f5f9' : '#0f172a'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.font = `bold ${cw > 190 ? 25 : 21}px Cairo, sans-serif`; c.fillText(cfg.title, cw / 2, ch * 0.14);
+        c.font = `600 ${cw > 190 ? 17 : 14}px Cairo, sans-serif`; c.fillText(cfg.sub, cw / 2, ch * 0.3);
+        c.fillStyle = cfg.hex; c.font = '700 16px Cairo, sans-serif'; c.fillText(cfg.ar, cw / 2, ch * 0.46);
+        if (cfg.kind === 'mcb' || cfg.kind === 'rccb') { c.fillStyle = '#475569'; c.font = 'bold 18px Cairo'; c.fillText('O', 22, ch * 0.86); c.fillText('I', cw - 22, ch * 0.86); }
+    });
+}
+function drawTimerLCD(b) {
+    const c = b.lcdCtx; if (!c) return;
+    const w = 220, h = 112, now = new Date();
+    c.fillStyle = b.isOn ? '#a3d977' : '#7c8f6a'; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#1a2e0d'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = 'bold 16px Cairo, sans-serif'; c.fillText('TIMER · CH1', w / 2, 16);
+    c.font = 'bold 40px monospace'; c.fillText(now.toTimeString().slice(0, 8), w / 2, 55);
+    c.font = 'bold 22px Cairo, sans-serif'; c.fillText(b.isOn ? '● AUTO ON' : '○ OFF', w / 2, 94);
+    b.lcdTex.needsUpdate = true;
+}
+
+function buildDevice(type, slot) {
+    const cfg = SPECS[type], slotIdx = slot.userData.slotIndex;
+    const x = slot.userData.x, y = slot.userData.y, z0 = -0.5, W = cfg.w, H = 2.4;
+    const g = new THREE.Group(); g.position.set(x, y, z0);
+    const b = { slotIndex: slotIdx, type, title: cfg.title, isOn: true, group: g, pick: [], hits: [], terminals: [], id: pin => `B${slotIdx}_${pin}`, coilOn: false };
+    const body = m => { m.userData = { isBreakerBody: true, slotIndex: slotIdx }; m.castShadow = true; b.pick.push(m); return m; };
+    const bodyMat = stdMat(cfg.body, 0.45, 0.05), noseMat = stdMat(cfg.nose || cfg.body, 0.35, 0.05);
+
+    const main = body(mk(bevelBox(W, H, 0.62, 0.05), bodyMat, 0, 0, -0.14)); g.add(main);
+    g.add(mk(new THREE.BoxGeometry(W * 0.72, 0.55, 0.12), darkMat, 0, -0.95, -0.5));
+    g.add(mk(new THREE.PlaneGeometry(W - 0.12, 2.28), new THREE.MeshStandardMaterial({ map: makeFaceTexture(cfg), roughness: 0.5 }), 0, 0, 0.1715));
+
+    cfg.pins.forEach(p => {
+        g.add(mk(new THREE.BoxGeometry(0.44, p.coil ? 0.34 : 0.42, 0.26), darkMat, p.dx, p.dy, 0.2));
+        const id = b.id(p.id);
+        const t = createScrewTerminal(x + p.dx, y + p.dy, z0 + 0.335, id, `${cfg.title} — ${p.l}`, p.c);
+        scene.add(t); terminals.push(t); termById.set(id, t); b.terminals.push(t);
+    });
+
+    const noseH = cfg.noseH || 1.0, noseY = cfg.noseY === undefined ? -0.17 : cfg.noseY;
+    if (!cfg.noNose) {
+        g.add(body(mk(bevelBox(W - 0.14, noseH, 0.34, 0.04), noseMat, 0, noseY, 0.32)));
+        if (!cfg.customNoseFace) g.add(mk(new THREE.PlaneGeometry(W - 0.22, noseH - 0.1), new THREE.MeshStandardMaterial({ map: makeNoseTexture(cfg, W, noseH), roughness: 0.4 }), 0, noseY, 0.4915));
+    }
+
+    if (cfg.kind === 'mcb' || cfg.kind === 'rccb') {
+        const recY = noseY - 0.33, hw = cfg.handleW;
+        g.add(mk(new THREE.BoxGeometry(hw + 0.12, 0.3, 0.08), darkMat, 0, recY, 0.49));
+        const pivot = new THREE.Group(); pivot.position.set(0, recY, 0.5);
+        pivot.add(mk(bevelBox(hw, 0.16, 0.32, 0.03), stdMat(cfg.accent, 0.3, 0.05), 0, 0, 0.16));
+        const hit = new THREE.Mesh(new THREE.BoxGeometry(hw + 0.2, 0.5, 0.55), invisMat); hit.position.z = 0.2;
+        hit.userData = { isToggle: true, slotIndex: slotIdx }; pivot.add(hit); b.hits.push(hit);
+        g.add(pivot); b.pivot = pivot;
+        b.indMat = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0x330000, roughness: 0.3 });
+        g.add(mk(new THREE.BoxGeometry(0.3, 0.09, 0.03), b.indMat, cfg.kind === 'rccb' ? -0.25 : 0, noseY - 0.07, 0.5));
+        if (cfg.kind === 'rccb') {
+            const tb = mk(new THREE.CylinderGeometry(0.1, 0.1, 0.08, 16), stdMat(0xfacc15, 0.3), 0.3, noseY - 0.07, 0.52); tb.rotation.x = Math.PI / 2;
+            tb.userData = { isTest: true, slotIndex: slotIdx }; g.add(tb); b.hits.push(tb);
+        }
+    }
+    if (cfg.kind === 'spd') {
+        const win = new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x16a34a, emissiveIntensity: 0.8 });
+        g.add(mk(new THREE.BoxGeometry(0.5, 0.14, 0.03), win, 0, noseY - 0.25, 0.5));
+        g.add(mk(new THREE.BoxGeometry(0.8, 0.02, 0.02), darkMat, 0, noseY - 0.05, 0.5));
+    }
+    if (cfg.kind === 'timer') {
+        const c = document.createElement('canvas'); c.width = 220; c.height = 112;
+        b.lcdCtx = c.getContext('2d'); b.lcdTex = new THREE.CanvasTexture(c); b.lcdTex.anisotropy = maxAniso;
+        const lcd = mk(new THREE.PlaneGeometry(0.98, 0.5), new THREE.MeshBasicMaterial({ map: b.lcdTex }), 0, noseY + 0.14, 0.4915);
+        lcd.userData = { isToggle: true, slotIndex: slotIdx }; g.add(lcd); b.hits.push(lcd);
+        [-0.3, 0, 0.3].forEach(bx => { const bt = mk(new THREE.CylinderGeometry(0.07, 0.07, 0.07, 14), stdMat(0x475569, 0.4), bx, noseY - 0.3, 0.5); bt.rotation.x = Math.PI / 2; g.add(bt); });
+        drawTimerLCD(b);
+    }
+    if (cfg.kind === 'contactor') {
+        const nm = stdMat(0xffffff, 0.35); b.armature = mk(new THREE.BoxGeometry(0.7, 0.16, 0.1), nm, 0, noseY - 0.27, 0.5); g.add(b.armature);
+        b.flagMat = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0x330000 });
+        g.add(mk(new THREE.BoxGeometry(0.2, 0.1, 0.04), b.flagMat, 0, noseY - 0.1, 0.5));
+    }
+    if (cfg.kind === 'lamp') {
+        const bz = mk(new THREE.CylinderGeometry(0.4, 0.42, 0.12, 28), metalMat, 0, 0.12, 0.24); bz.rotation.x = Math.PI / 2; g.add(bz);
+        b.lampMat = new THREE.MeshStandardMaterial({ color: 0x14532d, emissive: 0x000000, roughness: 0.15, metalness: 0.1 });
+        const dome = mk(new THREE.SphereGeometry(0.31, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2), b.lampMat, 0, 0.12, 0.28); dome.rotation.x = Math.PI / 2; dome.castShadow = true; g.add(dome);
+        b.lampLight = new THREE.PointLight(0x4ade80, 0, 5, 2); b.lampLight.position.set(0, 0.12, 0.9); g.add(b.lampLight);
+    }
+    scene.add(g);
+    return b;
+}
+
+function mountBreakerOnSlot(slot, type, silent) {
+    if (slot.userData.occupied) { if (!silent) showToast('هذه الخانة مشغولة! انقر القاطع لإزالته.', 'warning'); return null; }
+    const b = buildDevice(type, slot);
+    slot.userData.occupied = true;
+    mountedBreakers.push(b);
+    if (!silent) { playSnapSound(); showToast(`تم تركيب ${b.title} بنجاح!`, 'success'); refreshSlots(); updateSimulation(); }
+    return b;
+}
+function removeBreaker(slotIdx, silent) {
+    const idx = mountedBreakers.findIndex(b => b.slotIndex === slotIdx);
+    if (idx === -1) return;
+    const b = mountedBreakers[idx];
+    b.terminals.forEach(t => {
+        removeWiresConnectedTo(t.userData.id);
+        const i = terminals.indexOf(t); if (i > -1) terminals.splice(i, 1);
+        termById.delete(t.userData.id); scene.remove(t);
+    });
+    scene.remove(b.group); disposeObject(b.group);
+    dinSlots[slotIdx].userData.occupied = false;
+    mountedBreakers.splice(idx, 1);
+    if (!silent) { playSnapSound(); showToast(`تم فك ${b.title} من السكة`, 'info'); refreshSlots(); updateSimulation(); }
+}
+function toggleBreakerSwitch(slotIdx) {
+    const b = mountedBreakers.find(i => i.slotIndex === slotIdx); if (!b) return;
+    playSnapSound(); b.isOn = !b.isOn;
+    if (b.type === 'TIMER') drawTimerLCD(b);
+    showToast(`${b.title}: ${b.isOn ? (b.type === 'TIMER' ? 'الريليه ON' : 'مُشغّل (ON)') : (b.type === 'TIMER' ? 'الريليه OFF' : 'مفصول (OFF)')}`, b.isOn ? 'success' : 'warning');
+    updateSimulation();
+}
+function pressTest(slotIdx) {
+    const b = mountedBreakers.find(i => i.slotIndex === slotIdx); if (!b) return;
+    playSnapSound();
+    if (b.isOn) {
+        const s = solve(); const powered = s.powered && s.net(b.id('L')) === s.hot;
+        b.isOn = false;
+        showToast(powered ? 'اختبار RCCB: فصل بنجاح ✅ — القاطع سليم' : 'تم الضغط على Test: القاطع فصل (لا جهد عليه)', 'success');
+        updateSimulation();
+    } else showToast('القاطع مفصول أصلاً — ارفع الذراع أولاً', 'warning');
+}
+function refreshDevice(b, s) {
+    if (b.pivot) b.pivot.rotation.x = b.isOn ? -0.5 : 0.5;
+    if (b.indMat) { b.indMat.color.setHex(b.isOn ? 0xef4444 : 0x22c55e); b.indMat.emissive.setHex(b.isOn ? 0x4a0a0a : 0x0a3a1a); }
+    if (b.type === 'TIMER') drawTimerLCD(b);
+    if (b.type === 'CONTACTOR') {
+        const on = !!s.coil.get(b);
+        if (on !== b.coilOn) { b.coilOn = on; playSnapSound(); }
+        b.armature.position.z = on ? 0.55 : 0.5; b.armature.position.y = (SPECS.CONTACTOR.noseY - 0.27) + (on ? 0.02 : 0);
+        b.flagMat.color.setHex(on ? 0x22c55e : 0xef4444); b.flagMat.emissive.setHex(on ? 0x15803d : 0x330000);
+    }
+    if (b.type === 'PILOT_LAMP') {
+        const on = !!s.lamps.get(b);
+        b.lampMat.color.setHex(on ? 0x86efac : 0x14532d); b.lampMat.emissive.setHex(on ? 0x22c55e : 0x000000); b.lampMat.emissiveIntensity = on ? 1.6 : 0;
+        b.lampLight.intensity = on ? 1.6 : 0;
+    }
+}
+
+// ============================================================
+// 9. الأسلاك
+// ============================================================
+function handleTerminalClick(t) {
+    playWireSound();
+    if (!selectedTerminal) {
+        selectedTerminal = t; highlightRing.position.copy(t.userData.worldPos); highlightRing.position.z += 0.08; highlightRing.visible = true;
+        showToast(`تم تحديد: ${t.userData.label} — اختر الطرف الثاني`, 'info');
+    } else {
+        if (selectedTerminal === t) { selectedTerminal = null; highlightRing.visible = false; return; }
+        createWireConnection(selectedTerminal, t, selectedWireColor);
+        selectedTerminal = null; highlightRing.visible = false;
+        updateSimulation();
+    }
+}
+function createWireConnection(a, b, colorHex, silent) {
+    if (typeof colorHex === 'string') colorHex = parseInt(colorHex.replace('#', ''), 16);
+    const p1 = a.userData.worldPos.clone(), p2 = b.userData.worldPos.clone();
+    const lane = (wires.length % 6) * 0.07;
+    const o1 = p1.clone(); o1.z += 0.35 + lane; const o2 = p2.clone(); o2.z += 0.35 + lane;
+    const sag = Math.min(0.9, p1.distanceTo(p2) * 0.1);
+    const m1 = p1.clone().lerp(p2, 0.33); m1.z = 0.55 + lane; m1.y -= sag;
+    const m2 = p1.clone().lerp(p2, 0.67); m2.z = 0.55 + lane; m2.y -= sag;
+    const curve = new THREE.CatmullRomCurve3([p1, o1, m1, m2, o2, p2], false, 'catmullrom', 0.4);
+    const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 64, 0.045, 8, false), stdMat(colorHex, 0.35, 0.1)); mesh.castShadow = true; scene.add(mesh);
+    const extra = [];
+    [p1, p2].forEach(p => { const f = mk(new THREE.CylinderGeometry(0.07, 0.07, 0.2, 10), metalMat, p.x, p.y, p.z + 0.1); f.rotation.x = Math.PI / 2; scene.add(f); extra.push(f); });
+    const particles = [];
+    for (let i = 0; i < 5; i++) { const p = new THREE.Mesh(particleGeo, PMATS.l); p.visible = false; p.userData.t = i / 5; scene.add(p); particles.push(p); }
+    const w = { from: a.userData.id, to: b.userData.id, fromLabel: a.userData.label, toLabel: b.userData.label, color: colorHex, mesh, extra, curve, particles, flow: null };
+    mesh.userData.wireRef = w; wires.push(w);
+    if (!silent) showToast(`تم التوصيل: ${a.userData.label} ➔ ${b.userData.label}`, 'success');
+    return w;
+}
+function disposeWire(w) {
+    scene.remove(w.mesh); w.mesh.geometry.dispose(); w.mesh.material.dispose();
+    w.extra.forEach(e => { scene.remove(e); e.geometry.dispose(); });
+    w.particles.forEach(p => scene.remove(p));
+}
+function undoLastWire() {
+    if (!wires.length) { showToast('لا توجد أسلاك للتراجع عنها', 'warning'); return; }
+    disposeWire(wires.pop()); playWireSound(); showToast('تم حذف آخر سلك', 'info'); updateSimulation();
+}
+function removeWiresConnectedTo(id) {
+    for (let i = wires.length - 1; i >= 0; i--) if (wires[i].from === id || wires[i].to === id) { disposeWire(wires[i]); wires.splice(i, 1); }
+}
+
+// ============================================================
+// 10. تطبيق نتيجة المحاكاة على المشهد
+// ============================================================
+function drawInverter(s) {
+    let l1, l2, l3, col;
+    if (!sunOn) { l1 = 'STANDBY'; l2 = 'NIGHT - NO PV'; l3 = ''; col = '#facc15'; }
+    else if (s.hazard) { l1 = 'FAULT'; l2 = 'PROTECTION TRIP'; l3 = ''; col = '#f87171'; }
+    else if (s.dcOk) { l1 = 'PV  4.2 kW'; l2 = 'LOAD ' + s.loadKW.toFixed(1) + ' kW'; l3 = 'BAT +' + (4.2 - s.loadKW).toFixed(1) + ' kW'; col = '#4ade80'; }
+    else { l1 = 'STANDBY'; l2 = 'CHECK DC WIRING'; l3 = ''; col = '#38bdf8'; }
+    const key = l1 + l2 + l3; if (key === invKey) return; invKey = key;
+    invCtx.fillStyle = '#04101f'; invCtx.fillRect(0, 0, 320, 160);
+    invCtx.fillStyle = col; invCtx.textAlign = 'center'; invCtx.textBaseline = 'middle';
+    invCtx.font = 'bold 34px monospace'; invCtx.fillText(l1, 160, 38);
+    invCtx.font = 'bold 26px monospace'; invCtx.fillText(l2, 160, 82);
+    invCtx.font = 'bold 24px monospace'; invCtx.fillText(l3, 160, 125);
+    invTex.needsUpdate = true;
+}
+function setWireFlow(w, s) {
+    const r = s.net(w.from); let type = null;
+    if (s.dcOk && r === s.net('PV_POS')) type = 'dcp'; else if (s.dcOk && r === s.net('PV_NEG')) type = 'dcn';
+    else if (s.powered && r === s.hot) type = 'l'; else if (s.powered && r === s.neu) type = 'n';
+    w.flow = type; w.particles.forEach(p => { p.visible = !!type; if (type) p.material = PMATS[type]; });
+}
+function updateSimulation() {
+    tripsThisUpdate = [];
+    const s = resolveFaults();
+    simState = s;
+    const insp = inspect();
+    mountedBreakers.forEach(b => refreshDevice(b, s));
+    const on = s.homeOn;
+    houseWindowsMat.color.setHex(on ? 0xfef08a : 0x1e293b); houseWindowsMat.emissiveIntensity = on ? 1.6 : 0; houseLight.intensity = on ? 2.8 : 0;
+    porchMat.emissiveIntensity = on ? 1.5 : 0; porchMat.color.setHex(on ? 0xfef9c3 : 0x555555);
+    drawInverter(s);
+    wires.forEach(w => setWireFlow(w, s));
+
+    const dot = document.getElementById('status-dot'), lbl = document.getElementById('status-label');
+    let txt, cls;
+    if (s.hazard) { txt = 'خطر! عطل غير محمي ⚠️🔥'; cls = 'bg-rose-500 animate-ping'; }
+    else if (tripsThisUpdate.length) { txt = 'فصلت الحماية تلقائياً ⚡'; cls = 'bg-amber-400'; }
+    else if (on && insp.level === 'ok') { txt = 'يعمل بكفاءة وأمان ⚡🏠'; cls = 'bg-emerald-400 animate-ping'; }
+    else if (on) { txt = 'يعمل — لكن غير مطابق لشروط الأمان ⚠️'; cls = 'bg-amber-400'; }
+    else if (s.dcOk) { txt = 'الإنفرتر يعمل — لا تغذية للمنزل'; cls = 'bg-sky-400'; }
+    else if (!sunOn) { txt = 'ليل: لا توليد من الألواح 🌙'; cls = 'bg-indigo-400'; }
+    else { txt = 'حالة النظام: قيد التجميع'; cls = 'bg-slate-500'; }
+    dot.className = 'w-2.5 h-2.5 rounded-full ' + cls; lbl.textContent = txt;
+    if (tripsThisUpdate.length) { playResultSound(false); showToast(tripsThisUpdate[0], 'warning'); }
+    return insp;
+}
+
+// ============================================================
+// 11. فحص المنظومة (التقرير)
+// ============================================================
+function testSystem() {
+    initAudio();
+    const insp = updateSimulation();
+    const s = simState;
+    const modal = document.getElementById('report-modal'), body = document.getElementById('report-body');
+    const icon = document.getElementById('report-icon'), title = document.getElementById('report-title'), sub = document.getElementById('report-subtitle');
+    const styles = { ok: 'bg-emerald-950/50 border-emerald-800/50', warn: 'bg-amber-950/40 border-amber-800/50', err: 'bg-rose-950/50 border-rose-800/50', info: 'bg-slate-800/60 border-slate-700' };
+    const order = { err: 0, warn: 1, info: 2, ok: 3 };
+    const items = insp.items.slice().sort((a, b) => order[a.lvl] - order[b.lvl]);
+    body.innerHTML = items.map(i => `<p class="p-2 rounded-lg border ${styles[i.lvl]}">${i.t}</p>`).join('') || '<p class="p-2 text-slate-400">لا توجد مكونات بعد — ابدأ بتركيب القواطع.</p>';
+    if (insp.level === 'ok' && s.homeOn) { playResultSound(true); icon.className = 'w-12 h-12 rounded-2xl flex items-center justify-center text-2xl bg-emerald-500/20 text-emerald-400'; icon.textContent = '⚡'; title.textContent = 'المنظومة تعمل والمنزل مضاء بأمان!'; sub.textContent = 'مطابقة لشروط الحماية'; }
+    else if (s.homeOn) { playResultSound(false); icon.className = 'w-12 h-12 rounded-2xl flex items-center justify-center text-2xl bg-amber-500/20 text-amber-400'; icon.textContent = '⚠️'; title.textContent = 'المنزل يعمل لكن الطبلون غير آمن'; sub.textContent = 'راجع ملاحظات الحماية'; }
+    else { playResultSound(false); icon.className = 'w-12 h-12 rounded-2xl flex items-center justify-center text-2xl bg-rose-500/20 text-rose-400'; icon.textContent = '⚠️'; title.textContent = 'تقرير الفحص الهندسي'; sub.textContent = 'المنزل غير مغذّى حالياً'; }
+    modal.classList.remove('hidden'); modal.classList.add('flex');
+}
+function closeReport() { const m = document.getElementById('report-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+
+// ============================================================
+// 12. الحل النموذجي
+// ============================================================
+function loadReference() {
+    initAudio(); resetAll(true);
+    const place = { DC_PV: 0, SPD: 1, RCCB: 8, TIMER: 9, CONTACTOR: 10, MCB_1P: 11, PILOT_LAMP: 12 };
+    Object.keys(place).forEach(t => mountBreakerOnSlot(dinSlots[place[t]], t, true));
+    const R = 0xef4444, B = 0x3b82f6, G = 0x22c55e;
+    const list = [
+        ['PV_POS', 'B0_IN+', R], ['PV_NEG', 'B0_IN-', B], ['B0_OUT+', 'INV_PV_POS', R], ['B0_OUT-', 'INV_PV_NEG', B],
+        ['B0_OUT+', 'B1_DCP', R], ['B0_OUT-', 'B1_DCN', B], ['B1_PE', 'GND_1', G],
+        ['AC_IN_L', 'B8_L', R], ['AC_IN_N', 'B8_N', B], ['B8_NO', 'N_BAR_1', B],
+        ['B8_LO', 'B9_L', R], ['N_BAR_2', 'B9_N', B], ['B9_LO', 'B10_A1', R], ['N_BAR_1', 'B10_A2', B],
+        ['B8_LO', 'B10_L1', R], ['B10_T1', 'B11_IN', R], ['B11_OUT', 'HOME_L', R], ['N_BAR_3', 'HOME_N', B],
+        ['B11_OUT', 'B12_X1', R], ['N_BAR_4', 'B12_X2', B]
+    ];
+    list.forEach(w => { const a = termById.get(w[0]), b = termById.get(w[1]); if (a && b) createWireConnection(a, b, w[2], true); });
+    refreshSlots(); updateSimulation();
+    showToast('تم بناء الحل النموذجي — جرّب فصل قاطع أو اضغط Test على الـ RCCB', 'success');
+}
+
+// ============================================================
+// 13. الكاميرا والأحداث
+// ============================================================
+function updateCameraPosition() {
+    camera.position.x = cameraTarget.x + cameraRadius * Math.sin(cameraAngle.phi) * Math.sin(cameraAngle.theta);
+    camera.position.y = cameraTarget.y + cameraRadius * Math.cos(cameraAngle.phi);
+    camera.position.z = cameraTarget.z + cameraRadius * Math.sin(cameraAngle.phi) * Math.cos(cameraAngle.theta);
+    camera.lookAt(cameraTarget);
+}
+function clampTarget() {
+    cameraTarget.x = Math.max(-22, Math.min(22, cameraTarget.x)); cameraTarget.y = Math.max(-8, Math.min(14, cameraTarget.y)); cameraTarget.z = Math.max(-4, Math.min(8, cameraTarget.z));
+}
+function resetCamera() { cameraAngle = { theta: 0, phi: Math.PI / 2.1 }; cameraRadius = 27; cameraTarget.set(0, 1.6, 0); updateCameraPosition(); showToast('تم إعادة توسيط الكاميرا', 'info'); }
+function panCamera(dx, dy) {
+    const sp = cameraRadius * 0.0014, right = new THREE.Vector3(), up = new THREE.Vector3();
+    camera.updateMatrixWorld(); camera.matrixWorld.extractBasis(right, up, new THREE.Vector3());
+    cameraTarget.addScaledVector(right, -dx * sp); cameraTarget.addScaledVector(up, dy * sp); clampTarget(); updateCameraPosition();
+}
+function setRay(e) {
+    const r = renderer.domElement.getBoundingClientRect();
+    mouse.x = ((e.clientX - r.left) / r.width) * 2 - 1; mouse.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+    raycaster.setFromCamera(mouse, camera);
+}
+function refreshSlots() {
+    dinSlots.forEach(s => { s.material.opacity = (currentMode === 'mount' && !s.userData.occupied) ? (s === hoverSlot ? 0.6 : 0.25) : 0; });
+}
+function setupEvents() {
+    const dom = renderer.domElement, tip = document.getElementById('tip');
+    dom.addEventListener('contextmenu', e => e.preventDefault());
+    dom.addEventListener('mousedown', e => {
+        initAudio();
+        if (e.button === 2 || e.button === 1 || e.shiftKey) isPanning = true; else if (e.button === 0) isDragging = true;
+        previousMousePosition = { x: e.clientX, y: e.clientY };
+    });
+    window.addEventListener('mousemove', e => {
+        const dx = e.clientX - previousMousePosition.x, dy = e.clientY - previousMousePosition.y;
+        if (isPanning) panCamera(dx, dy);
+        else if (isDragging) {
+            cameraAngle.theta = Math.max(-1.35, Math.min(1.35, cameraAngle.theta - dx * 0.007));
+            cameraAngle.phi = Math.max(0.25, Math.min(Math.PI - 0.25, cameraAngle.phi - dy * 0.007)); updateCameraPosition();
+        }
+        previousMousePosition = { x: e.clientX, y: e.clientY };
+    });
+    window.addEventListener('mouseup', () => { isDragging = false; isPanning = false; });
+    dom.addEventListener('wheel', e => {
+        e.preventDefault();
+        const prev = cameraRadius; cameraRadius = Math.max(2.5, Math.min(50, cameraRadius + e.deltaY * 0.02));
+        if (e.deltaY < 0 && prev > 3) {
+            const nx = (e.clientX / window.innerWidth) * 2 - 1, ny = -(e.clientY / window.innerHeight) * 2 + 1;
+            const right = new THREE.Vector3(), up = new THREE.Vector3(); camera.updateMatrixWorld(); camera.matrixWorld.extractBasis(right, up, new THREE.Vector3());
+            cameraTarget.addScaledVector(right, nx * (prev - cameraRadius) * 0.35); cameraTarget.addScaledVector(up, ny * (prev - cameraRadius) * 0.35); clampTarget();
+        }
+        updateCameraPosition();
+    }, { passive: false });
+
+    let lastDist = 0, lastMid = { x: 0, y: 0 };
+    dom.addEventListener('touchstart', e => {
+        initAudio();
+        if (e.touches.length === 1) { isDragging = true; previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }
+        else if (e.touches.length === 2) {
+            isDragging = false; isPanning = true;
+            lastDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+            lastMid = { x: (e.touches[0].clientX + e.touches[1].clientX) / 2, y: (e.touches[0].clientY + e.touches[1].clientY) / 2 };
+        }
+    }, { passive: true });
+    dom.addEventListener('touchmove', e => {
+        if (e.touches.length === 1 && isDragging) {
+            const dx = e.touches[0].clientX - previousMousePosition.x, dy = e.touches[0].clientY - previousMousePosition.y;
+            cameraAngle.theta = Math.max(-1.35, Math.min(1.35, cameraAngle.theta - dx * 0.007));
+            cameraAngle.phi = Math.max(0.25, Math.min(Math.PI - 0.25, cameraAngle.phi - dy * 0.007)); updateCameraPosition();
+            previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        } else if (e.touches.length === 2 && isPanning) {
+            const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+            const mid = { x: (e.touches[0].clientX + e.touches[1].clientX) / 2, y: (e.touches[0].clientY + e.touches[1].clientY) / 2 };
+            cameraRadius = Math.max(2.5, Math.min(50, cameraRadius - (d - lastDist) * 0.05));
+            panCamera(mid.x - lastMid.x, mid.y - lastMid.y); lastDist = d; lastMid = mid;
+        }
+    }, { passive: true });
+    dom.addEventListener('touchend', () => { isDragging = false; isPanning = false; });
+
+    window.addEventListener('keydown', e => {
+        if (e.key === 'ArrowRight') panCamera(-40, 0); if (e.key === 'ArrowLeft') panCamera(40, 0);
+        if (e.key === 'ArrowUp') panCamera(0, 40); if (e.key === 'ArrowDown') panCamera(0, -40);
+        if (e.key === '1') setMode('view'); if (e.key === '2') setMode('mount'); if (e.key === '3') setMode('wire');
+        if (e.key === 'Escape') { selectedTerminal = null; highlightRing.visible = false; closeReport(); }
+    });
+
+    // تلميحات عند المرور
+    dom.addEventListener('pointermove', e => {
+        if (isDragging || isPanning) { tip.style.display = 'none'; return; }
+        setRay(e); let text = null;
+        if (currentMode === 'wire') {
+            const h = raycaster.intersectObjects(terminals); if (h.length) text = '🔩 ' + h[0].object.userData.label;
+            else { const wh = raycaster.intersectObjects(wires.map(w => w.mesh)); if (wh.length) text = '🗑️ انقر لحذف السلك'; }
+        } else if (currentMode === 'mount') {
+            const free = dinSlots.filter(s => !s.userData.occupied), h = raycaster.intersectObjects(free);
+            const ns = h.length ? h[0].object : null; if (ns !== hoverSlot) { hoverSlot = ns; refreshSlots(); }
+            if (ns) text = '➕ تركيب: ' + SPECS[selectedComponentType].title;
+            else { const bh = raycaster.intersectObjects(mountedBreakers.flatMap(b => b.pick)); if (bh.length) text = '➖ انقر لفك ' + mountedBreakers.find(b => b.slotIndex === bh[0].object.userData.slotIndex).title; }
+        } else {
+            const h = raycaster.intersectObjects(mountedBreakers.flatMap(b => b.hits));
+            if (h.length) text = h[0].object.userData.isTest ? '🔘 زر Test' : '👆 انقر للتبديل';
+        }
+        if (text) { tip.textContent = text; tip.style.display = 'block'; tip.style.left = (e.clientX + 14) + 'px'; tip.style.top = (e.clientY + 14) + 'px'; dom.style.cursor = 'pointer'; }
+        else { tip.style.display = 'none'; dom.style.cursor = ''; }
+    });
+    dom.addEventListener('pointerleave', () => { tip.style.display = 'none'; });
+
+    let clickStart = { x: 0, y: 0 };
+    dom.addEventListener('pointerdown', e => { clickStart = { x: e.clientX, y: e.clientY }; });
+    dom.addEventListener('pointerup', e => {
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        if (Math.hypot(e.clientX - clickStart.x, e.clientY - clickStart.y) > 6) return;
+        setRay(e);
+        if (currentMode === 'mount') {
+            const free = dinSlots.filter(s => !s.userData.occupied);
+            const hits = raycaster.intersectObjects([...free, ...mountedBreakers.flatMap(b => b.pick)]);
+            if (!hits.length) return;
+            const o = hits[0].object;
+            if (o.userData.isSlot) mountBreakerOnSlot(o, selectedComponentType); else if (o.userData.isBreakerBody) removeBreaker(o.userData.slotIndex);
+        } else if (currentMode === 'wire') {
+            const th = raycaster.intersectObjects(terminals);
+            if (th.length) { handleTerminalClick(th[0].object); return; }
+            const wh = raycaster.intersectObjects(wires.map(w => w.mesh));
+            if (wh.length) { const w = wh[0].object.userData.wireRef, i = wires.indexOf(w); if (i > -1) { disposeWire(w); wires.splice(i, 1); playWireSound(); showToast('تم حذف السلك', 'info'); updateSimulation(); } }
+        } else {
+            const h = raycaster.intersectObjects(mountedBreakers.flatMap(b => b.hits));
+            if (h.length) { const u = h[0].object.userData; if (u.isTest) pressTest(u.slotIndex); else if (u.isToggle) toggleBreakerSwitch(u.slotIndex); }
+        }
+    });
+    window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+}
+
+// ============================================================
+// 14. الواجهة
+// ============================================================
+function setMode(mode) {
+    currentMode = mode; selectedTerminal = null; hoverSlot = null; if (highlightRing) highlightRing.visible = false;
+    ['view', 'mount', 'wire'].forEach(m => {
+        document.getElementById('mode-' + m).className = 'px-3 py-2 rounded-xl text-xs md:text-sm font-semibold transition flex items-center gap-1.5 ' + (m === mode ? 'bg-sky-600 text-white shadow' : 'text-slate-300 hover:bg-slate-800');
+    });
+    document.getElementById('panel-components').classList.toggle('translate-x-full', mode !== 'mount');
+    document.getElementById('panel-wiring').classList.toggle('translate-x-full', mode !== 'wire');
+    refreshSlots();
+    showToast({ view: 'وضع الاستعراض: حرّك الكاميرا أو بدّل أذرع القواطع', mount: 'وضع التركيب: اختر قاطعاً وانقر خانة على السكة', wire: 'وضع التوصيل: انقر برغي البداية ثم برغي النهاية' }[mode], 'info');
+}
+function selectComponentType(type) {
+    selectedComponentType = type;
+    document.querySelectorAll('.comp-card').forEach(el => { el.classList.remove('border-sky-400', 'bg-sky-900/40'); el.classList.add('border-slate-700', 'bg-slate-800/60'); });
+    const a = document.getElementById('comp-' + type); if (a) { a.classList.remove('border-slate-700', 'bg-slate-800/60'); a.classList.add('border-sky-400', 'bg-sky-900/40'); }
+}
+function selectWireColor(hex, name) {
+    selectedWireColor = hex;
+    document.querySelectorAll('.wire-btn').forEach(b => { b.classList.remove('border-2', 'border-white'); b.classList.add('border', 'border-slate-700'); });
+    const a = document.getElementById({ '#ef4444': 'wire-red', '#3b82f6': 'wire-blue', '#22c55e': 'wire-green' }[hex]);
+    if (a) { a.classList.remove('border', 'border-slate-700'); a.classList.add('border-2', 'border-white'); }
+    showToast('تم اختيار سلك: ' + name, 'info');
+}
+function toggleSun() {
+    sunOn = !sunOn;
+    const day = sunOn;
+    scene.background.setHex(day ? 0x16233a : 0x05080f); scene.fog.color.setHex(day ? 0x16233a : 0x05080f);
+    sunLight.intensity = day ? 0.95 : 0.12; hemiLight.intensity = day ? 0.6 : 0.22; sunMesh.visible = day; moonMesh.visible = !day;
+    const b = document.getElementById('btn-sun'); b.textContent = day ? '☀️ نهار' : '🌙 ليل';
+    updateSimulation(); showToast(day ? 'نهار: الألواح تولّد' : 'ليل: لا توليد من الألواح', 'info');
+}
+function resetAll(silent) {
+    while (wires.length) disposeWire(wires.pop());
+    while (mountedBreakers.length) removeBreaker(mountedBreakers[0].slotIndex, true);
+    tripLog.length = 0; selectedTerminal = null; if (highlightRing) highlightRing.visible = false;
+    refreshSlots(); updateSimulation();
+    if (!silent) showToast('تم تفريغ الطبلون بالكامل للبدء من جديد', 'warning');
+}
+let toastTimeout;
+function showToast(text, type = 'info') {
+    const box = document.getElementById('toast-box');
+    document.getElementById('toast-icon').textContent = { info: 'ℹ️', success: '✅', warning: '⚠️' }[type] || 'ℹ️';
+    document.getElementById('toast-text').textContent = text;
+    box.classList.remove('opacity-0', 'translate-y-4'); clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => box.classList.add('opacity-0', 'translate-y-4'), 3400);
+}
+function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+    if (highlightRing && highlightRing.visible) highlightRing.rotation.z += 0.05;
+    wires.forEach(w => { if (w.flow) w.particles.forEach(p => { p.userData.t = (p.userData.t + dt * 0.3) % 1; p.position.copy(w.curve.getPointAt(p.userData.t)); }); });
+    faultLight.intensity = (simState && simState.hazard) ? (Math.sin(t * 12) > 0 ? 3 : 0) : 0;
+    renderer.render(scene, camera);
+}
+function startApp() {
+    init3D(); selectComponentType('DC_PV'); updateSimulation(); animate();
+    setInterval(() => mountedBreakers.forEach(b => { if (b.type === 'TIMER') drawTimerLCD(b); }), 1000);
+    showToast('مرحباً! اضغط «🎓 الحل النموذجي» لترى الطبلون كاملاً، أو ابدأ بـ «تركيب القواطع»', 'info');
+}
+window.onload = function () {
+    let started = false; const go = () => { if (!started) { started = true; startApp(); } };
+    try { Promise.race([document.fonts.load('700 20px Cairo', 'ابت'), new Promise(r => setTimeout(r, 1800))]).then(go, go); } catch (e) { go(); }
+    setTimeout(go, 2200);
+};
 </script>
 </body>
 </html>
