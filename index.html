@@ -563,13 +563,7 @@
                 { id: "AC_IN_N", label: "N-IN", color: 0x3b82f6, dy: -0.35 }
             ]);
 
-            // 5. بارة النيوترال المشتركة (يمين وسط)
-            createTerminalGroup("N_BAR", "بارة النيوترال (N)", 5.95, 0.0, [
-                { id: "N_BAR_1", label: "N1", color: 0x3b82f6, dy: 0.35 },
-                { id: "N_BAR_2", label: "N2", color: 0x3b82f6, dy: -0.35 }
-            ]);
-
-            // 6. مخرج الأحمال إلى المنزل (يمين أسفل)
+            // 5. مخرج الأحمال إلى المنزل (يمين أسفل)
             createTerminalGroup("HOME_OUT", "مخرج أحمال المنزل", 5.95, -3.5, [
                 { id: "HOME_L", label: "L-OUT", color: 0xef4444, dy: 0.35 },
                 { id: "HOME_N", label: "N-OUT", color: 0x3b82f6, dy: -0.35 }
@@ -660,8 +654,9 @@
 
             // ===== البطاريات =====
             const bat = new THREE.Group();
-            bat.position.set(-10.8, -3.2, -0.5);
-            bat.rotation.y = 0.22;
+            bat.position.set(10.6, -1.6, -0.6);
+            bat.rotation.y = -0.22;
+            bat.scale.setScalar(0.75);
             addTo(bat, bevBox(4.6, 0.2, 1.8, 0.05, stdMat(0x64748b, 0.5, 0.6)), 0, -1.35, 0);
             for (let i = 0; i < 2; i++) {
                 const bx = (i - 0.5) * 1.95;
@@ -673,13 +668,18 @@
                 addTo(bat, new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.34, 0.03),
                     new THREE.MeshStandardMaterial({ color: 0x0f766e, emissive: 0x14b8a6, emissiveIntensity: 0.5 })), bx, 0.25, 0.73);
                 addTo(bat, new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.09, 0.16), stdMat(0x111827, 0.5, 0.4)), bx, -0.7, 0.8);
-                [[0xef4444, -0.45], [0x3b82f6, 0.45]].forEach(([c, dx]) => {
+                (i === 0 ? [[0xef4444, -0.45], [0x3b82f6, 0.45]] : [[0x3b82f6, -0.45], [0xef4444, 0.45]]).forEach(([c, dx]) => {
                     addTo(bat, new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.25, 20), stdMat(c, 0.35, 0.2)), bx + dx, 1.52, 0.3);
                     addTo(bat, new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.07, 6), stdMat(0xcbd5e1, 0.2, 1)), bx + dx, 1.66, 0.3);
                 });
             }
-            addTo(bat, labelPlane("🔋 بنك البطاريات 48V LiFePO4", 3.4, "#4ade80", 340), 0, 2.05, 0.2);
+            addTo(bat, labelPlane("🔋 بنك البطاريات 48V LiFePO4", 4.2, "#4ade80", 340), 0, -1.95, 0.2);
             eco.add(bat);
+            // توصيل البطاريات: على التوازي ببعض، ثم إلى أطراف البطارية أسفل الإنفرتر
+            drawStaticVisualCable([new THREE.Vector3(9.51, -0.3, -0.61), new THREE.Vector3(9.75, 0.05, -0.1), new THREE.Vector3(10.5, 0.22, 0.12), new THREE.Vector3(11.3, 0.05, -0.05), new THREE.Vector3(11.59, -0.3, -0.15)], 0xef4444); // + بين البطاريتين
+            drawStaticVisualCable([new THREE.Vector3(10.17, -0.3, -0.47), new THREE.Vector3(10.55, -0.08, -0.4), new THREE.Vector3(10.94, -0.3, -0.29)], 0x3b82f6); // - بين البطاريتين
+            drawStaticVisualCable([new THREE.Vector3(9.51, -0.3, -0.61), new THREE.Vector3(9.45, 0.2, -0.68), new THREE.Vector3(9.6, 0.62, -0.72)], 0xef4444); // + إلى الإنفرتر
+            drawStaticVisualCable([new THREE.Vector3(10.17, -0.3, -0.47), new THREE.Vector3(10.22, 0.2, -0.55), new THREE.Vector3(10.09, 0.62, -0.61)], 0x3b82f6); // - إلى الإنفرتر
 
             // ===== الإنفرتر =====
             const inv = new THREE.Group();
@@ -706,7 +706,7 @@
 
             // ===== المنزل =====
             const house = new THREE.Group();
-            house.position.set(10.8, -3.2, -0.4);
+            house.position.set(10.8, -6.6, -0.4);
             house.rotation.y = -0.25;
             addTo(house, bevBox(5, 0.3, 4, 0.06, new THREE.MeshStandardMaterial({ map: noiseTex('#3f6b3a', 3, 3), roughness: 0.95 })), 0, -1.25, 0.2);
             addTo(house, new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.2, 2.6), new THREE.MeshStandardMaterial({ map: noiseTex('#e8dfd0', 2, 2), roughness: 0.85 })), 0, 0, 0);
@@ -733,8 +733,8 @@
             house.add(houseLight);
             addTo(house, labelPlane("🏠 أحمال المنزل (220V AC)", 3.2, "#f8fafc"), 0, 2.95, 0.2);
             eco.add(house);
-            drawStaticVisualCable([new THREE.Vector3(6.3, -3.15, -0.7), new THREE.Vector3(7.8, -3.3, -0.5), new THREE.Vector3(9.2, -3.4, -0.4)], 0xef4444);
-            drawStaticVisualCable([new THREE.Vector3(6.3, -3.85, -0.7), new THREE.Vector3(7.8, -3.9, -0.5), new THREE.Vector3(9.2, -3.8, -0.4)], 0x3b82f6);
+            drawStaticVisualCable([new THREE.Vector3(6.3, -3.15, -0.7), new THREE.Vector3(7.8, -4.2, -0.5), new THREE.Vector3(9.2, -5.9, -0.4)], 0xef4444);
+            drawStaticVisualCable([new THREE.Vector3(6.3, -3.85, -0.7), new THREE.Vector3(7.8, -4.8, -0.5), new THREE.Vector3(9.2, -6.4, -0.4)], 0x3b82f6);
 
             scene.add(eco);
         }
@@ -1096,8 +1096,8 @@
             let shortCircuit = false;
             wires.forEach(w => {
                 const isPosA = w.from.includes("POS") || w.from.includes("IN+") || w.from.includes("OUT+") || w.from.includes("_L") || w.from.includes("1(L)");
-                const isNegB = w.to.includes("NEG") || w.to.includes("IN-") || w.to.includes("OUT-") || w.to.includes("_N") || w.to.includes("N_BAR");
-                const isNegA = w.from.includes("NEG") || w.from.includes("IN-") || w.from.includes("OUT-") || w.from.includes("_N") || w.from.includes("N_BAR");
+                const isNegB = w.to.includes("NEG") || w.to.includes("IN-") || w.to.includes("OUT-") || w.to.includes("_N");
+                const isNegA = w.from.includes("NEG") || w.from.includes("IN-") || w.from.includes("OUT-") || w.from.includes("_N");
                 const isPosB = w.to.includes("POS") || w.to.includes("IN+") || w.to.includes("OUT+") || w.to.includes("_L") || w.to.includes("1(L)");
 
                 if ((isPosA && isNegB) || (isNegA && isPosB)) {
@@ -1639,7 +1639,7 @@
     bn.textContent=msg;bn.classList.remove('hidden');
   }
   // تلميحات التوصيل الخاطئ
-  const POS=['POS','IN+','OUT+','_L','1(L)'],NEG=['NEG','IN-','OUT-','_N','N_BAR'],has=(id,k)=>k.some(x=>id.includes(x));
+  const POS=['POS','IN+','OUT+','_L','1(L)'],NEG=['NEG','IN-','OUT-','_N'],has=(id,k)=>k.some(x=>id.includes(x));
   function hint(w){
     const a=w.from,b=w.to;let m='';
     if((has(a,POS)&&has(b,NEG))||(has(a,NEG)&&has(b,POS))) m='🔥 قصر كهربائي! لا توصّل الموجب/الحار مع السالب/البارد.';
