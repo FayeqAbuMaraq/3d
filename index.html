@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>محاكي تركيب طبلون الطاقة الشمسية ثلاثي الأبعاد</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -18,6 +18,24 @@
         .glass-panel { background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1); }
         #tip { position: fixed; z-index: 40; pointer-events: none; display: none; padding: 4px 10px; border-radius: 10px;
                background: rgba(2,6,23,.92); border: 1px solid rgba(56,189,248,.5); font-size: 12px; font-weight: 700; color: #e2e8f0; }
+
+        html, body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+        #canvas-container canvas { touch-action: none; display: block; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { scrollbar-width: none; }
+        .panel-sheet { position: fixed; z-index: 15; left: 0; right: 0; bottom: 0; max-height: 42vh; overflow: hidden;
+            padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0;
+            display: flex; flex-direction: column; gap: 8px; transition: transform .3s ease; box-shadow: 0 -10px 30px rgba(0,0,0,.45); }
+        .panel-hidden { transform: translateY(115%); }
+        .toast-pos { top: calc(var(--hdr, 150px) + 46px); max-width: 92vw; }
+        .status-pos { left: 8px; top: calc(var(--hdr, 150px) + 6px); max-width: calc(100vw - 16px); }
+        @media (min-width: 768px) {
+            .panel-sheet { left: auto; right: 16px; top: 96px; bottom: auto; width: 320px; max-height: none; border-radius: 16px; padding: 16px; box-shadow: 0 20px 40px rgba(0,0,0,.4); }
+            #panel-components { bottom: 80px; }
+            .panel-hidden { transform: translateX(115%); }
+            .toast-pos { top: auto; bottom: 4rem; }
+            .status-pos { top: auto; bottom: 12px; left: 16px; }
+        }
     </style>
 </head>
 <body class="text-slate-100">
@@ -25,127 +43,135 @@
 <div id="canvas-container"></div>
 <div id="tip"></div>
 
-<header class="fixed top-0 left-0 right-0 z-10 p-3 md:p-4 pointer-events-none flex flex-wrap justify-between items-center gap-2">
-    <div class="glass-panel px-4 py-2 rounded-2xl pointer-events-auto flex items-center gap-3 shadow-lg">
-        <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/50 flex items-center justify-center text-amber-400">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+<header id="app-header" class="fixed top-0 inset-x-0 z-10 p-2 md:p-4 pointer-events-none flex flex-col md:flex-row md:flex-wrap md:justify-between md:items-center gap-1.5 md:gap-2">
+    <div class="glass-panel px-3 py-1.5 md:px-4 md:py-2 rounded-2xl pointer-events-auto flex items-center gap-2.5 md:gap-3 shadow-lg">
+        <div class="w-8 h-8 md:w-10 md:h-10 shrink-0 rounded-xl bg-amber-500/20 border border-amber-400/50 flex items-center justify-center text-amber-400">
+            <svg class="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
         </div>
         <div>
-            <h1 class="text-base md:text-lg font-bold text-white leading-tight">محاكي طبلون الطاقة الشمسية 3D</h1>
-            <p class="text-xs text-slate-400">ركّب القواطع، وصّل الأسلاك، والمحاكاة تعمل لحظياً</p>
+            <h1 class="text-sm md:text-lg font-bold text-white leading-tight">محاكي طبلون الطاقة الشمسية 3D</h1>
+            <p class="hidden md:block text-xs text-slate-400">ركّب القواطع، وصّل الأسلاك، والمحاكاة تعمل لحظياً</p>
         </div>
     </div>
 
-    <div class="glass-panel p-1.5 rounded-2xl pointer-events-auto flex items-center gap-1 shadow-lg">
-        <button id="mode-view" onclick="setMode('view')" class="px-3 py-2 rounded-xl text-xs md:text-sm font-semibold transition flex items-center gap-1.5 bg-sky-600 text-white"><span>🎥</span> استعراض</button>
-        <button id="mode-mount" onclick="setMode('mount')" class="px-3 py-2 rounded-xl text-xs md:text-sm font-semibold transition flex items-center gap-1.5 text-slate-300 hover:bg-slate-800"><span>🔧</span> تركيب القواطع</button>
-        <button id="mode-wire" onclick="setMode('wire')" class="px-3 py-2 rounded-xl text-xs md:text-sm font-semibold transition flex items-center gap-1.5 text-slate-300 hover:bg-slate-800"><span>🔌</span> توصيل الأسلاك</button>
+    <div class="glass-panel p-1 md:p-1.5 rounded-2xl pointer-events-auto flex items-center gap-1 shadow-lg">
+        <button id="mode-view" onclick="setMode('view')" class="flex-1 md:flex-none justify-center px-2 md:px-3 py-2 rounded-xl text-xs md:text-sm font-semibold transition flex items-center gap-1 md:gap-1.5 whitespace-nowrap bg-sky-600 text-white"><span>🎥</span> استعراض</button>
+        <button id="mode-mount" onclick="setMode('mount')" class="flex-1 md:flex-none justify-center px-2 md:px-3 py-2 rounded-xl text-xs md:text-sm font-semibold transition flex items-center gap-1 md:gap-1.5 whitespace-nowrap text-slate-300 hover:bg-slate-800"><span>🔧</span> تركيب القواطع</button>
+        <button id="mode-wire" onclick="setMode('wire')" class="flex-1 md:flex-none justify-center px-2 md:px-3 py-2 rounded-xl text-xs md:text-sm font-semibold transition flex items-center gap-1 md:gap-1.5 whitespace-nowrap text-slate-300 hover:bg-slate-800"><span>🔌</span> توصيل الأسلاك</button>
     </div>
 
-    <div class="glass-panel p-1.5 rounded-2xl pointer-events-auto flex items-center gap-2 shadow-lg">
-        <button id="btn-sun" onclick="toggleSun()" title="نهار / ليل" class="px-3 py-2 rounded-xl text-xs md:text-sm font-bold bg-amber-500/20 hover:bg-amber-500/40 text-amber-300 border border-amber-500/30 transition">☀️ نهار</button>
-        <button onclick="loadReference()" title="يبني الحل النموذجي تلقائياً" class="px-3 py-2 rounded-xl text-xs md:text-sm font-bold bg-indigo-500/20 hover:bg-indigo-500/40 text-indigo-200 border border-indigo-500/30 transition">🎓 الحل النموذجي</button>
-        <button id="btn-test" onclick="testSystem()" class="px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition flex items-center gap-2 shadow-md"><span>⚡</span> فحص المنظومة</button>
-        <button onclick="resetCamera()" title="إعادة توسيط الكاميرا" class="p-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/40 text-sky-300 border border-sky-500/30 transition">🎯</button>
-        <button onclick="resetAll()" title="إعادة ضبط الطبلون" class="p-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/40 text-rose-300 border border-rose-500/30 transition">
+    <div class="glass-panel p-1 md:p-1.5 rounded-2xl pointer-events-auto flex items-center gap-1.5 md:gap-2 shadow-lg overflow-x-auto no-scrollbar">
+        <button onclick="loadReference()" title="يبني الحل النموذجي تلقائياً" class="shrink-0 whitespace-nowrap px-2.5 md:px-3 py-2 rounded-xl text-xs md:text-sm font-bold bg-indigo-500/20 hover:bg-indigo-500/40 text-indigo-200 border border-indigo-500/30 transition">🎓 الحل النموذجي</button>
+        <button id="btn-test" onclick="testSystem()" class="shrink-0 whitespace-nowrap px-3 md:px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition flex items-center gap-1.5 md:gap-2 shadow-md"><span>⚡</span> فحص المنظومة</button>
+        <button onclick="resetCamera()" title="إعادة توسيط الكاميرا" class="shrink-0 p-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/40 text-sky-300 border border-sky-500/30 transition">🎯</button>
+        <button onclick="resetAll()" title="إعادة ضبط الطبلون" class="shrink-0 p-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/40 text-rose-300 border border-rose-500/30 transition">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
         </button>
     </div>
 </header>
 
-<aside id="panel-components" class="fixed right-4 top-24 bottom-20 w-72 md:w-80 glass-panel rounded-2xl p-4 z-10 flex flex-col gap-2.5 transition-transform duration-300 translate-x-full shadow-2xl">
-    <div class="flex justify-between items-center border-b border-slate-700 pb-2">
-        <h2 class="font-bold text-sm text-sky-400">📦 مكونات الطبلون</h2>
-        <span class="text-[11px] text-slate-400">اختر ثم انقر خانة فارغة</span>
-    </div>
-    <div class="flex-1 overflow-y-auto space-y-2 pr-1">
-        <div class="text-[11px] font-bold text-amber-400/90 px-1 pt-1">☀️ قسم الحماية DC (السكة العلوية)</div>
-        <div onclick="selectComponentType('DC_PV')" id="comp-DC_PV" class="comp-card cursor-pointer p-2.5 rounded-xl border border-slate-700 bg-slate-800/60 hover:border-sky-400 transition">
-            <div class="flex items-center justify-between"><span class="font-bold text-xs text-white">قاطع ألواح DC MCB</span><span class="px-1.5 py-0.5 text-[10px] rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">2P - 1000V</span></div>
-            <p class="text-[11px] text-slate-400 mt-0.5">فصل وحماية قطبي الألواح (+/-) على التسلسل.</p>
+<aside id="panel-components" class="panel-sheet panel-hidden glass-panel">
+        <div class="flex justify-between items-center gap-2 border-b border-slate-700 pb-2">
+            <h2 class="font-bold text-sm text-sky-400">📦 مكونات الطبلون</h2>
+            <span class="text-[10px] md:text-[11px] text-slate-400 flex-1 text-left">اختر ثم انقر خانة فارغة</span>
+            <button onclick="setMode('view')" class="md:hidden w-7 h-7 rounded-lg bg-slate-800 text-slate-300 border border-slate-600 text-sm leading-none">✕</button>
         </div>
-        <div onclick="selectComponentType('SPD')" id="comp-SPD" class="comp-card cursor-pointer p-2.5 rounded-xl border border-slate-700 bg-slate-800/60 hover:border-sky-400 transition">
-            <div class="flex items-center justify-between"><span class="font-bold text-xs text-white">مانع صواعق DC SPD</span><span class="px-1.5 py-0.5 text-[10px] rounded bg-rose-500/20 text-rose-300 border border-rose-500/30">40kA</span></div>
-            <p class="text-[11px] text-slate-400 mt-0.5">يوصَّل + و - على خط الـ DC، و PE إلى بارة التأريض.</p>
+        <div class="flex-1 min-h-0 overflow-y-auto grid grid-cols-2 md:grid-cols-1 gap-2 content-start pr-1">
+            <div class="col-span-2 md:col-span-1 text-[11px] font-bold text-amber-400/90 px-1 pt-1">☀️ قسم الحماية DC (السكة العلوية)</div>
+            <div onclick="selectComponentType('DC_PV')" id="comp-DC_PV" class="comp-card cursor-pointer p-2 md:p-2.5 rounded-xl border border-slate-700 bg-slate-800/60 hover:border-sky-400 transition">
+                <div class="flex flex-wrap items-center justify-between gap-1"><span class="font-bold text-[11px] md:text-xs text-white">قاطع ألواح DC MCB</span><span class="px-1.5 py-0.5 text-[9px] md:text-[10px] rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 whitespace-nowrap">2P - 1000V</span></div>
+                <p class="hidden md:block text-[11px] text-slate-400 mt-0.5">فصل وحماية قطبي الألواح (+/-) على التسلسل.</p>
+            </div>
+            <div onclick="selectComponentType('SPD')" id="comp-SPD" class="comp-card cursor-pointer p-2 md:p-2.5 rounded-xl border border-slate-700 bg-slate-800/60 hover:border-sky-400 transition">
+                <div class="flex flex-wrap items-center justify-between gap-1"><span class="font-bold text-[11px] md:text-xs text-white">مانع صواعق DC SPD</span><span class="px-1.5 py-0.5 text-[9px] md:text-[10px] rounded bg-rose-500/20 text-rose-300 border border-rose-500/30 whitespace-nowrap">40kA</span></div>
+                <p class="hidden md:block text-[11px] text-slate-400 mt-0.5">يوصَّل + و - على خط الـ DC، و PE إلى بارة التأريض.</p>
+            </div>
+            <div class="col-span-2 md:col-span-1 text-[11px] font-bold text-sky-400/90 px-1 pt-1">⚡ قسم التحكم والحماية AC (السكة السفلية)</div>
+            <div onclick="selectComponentType('RCCB')" id="comp-RCCB" class="comp-card cursor-pointer p-2 md:p-2.5 rounded-xl border border-slate-700 bg-slate-800/60 hover:border-sky-400 transition">
+                <div class="flex flex-wrap items-center justify-between gap-1"><span class="font-bold text-[11px] md:text-xs text-white">قاطع أمان حياة (RCCB)</span><span class="px-1.5 py-0.5 text-[9px] md:text-[10px] rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 whitespace-nowrap">40A - 30mA</span></div>
+                <p class="hidden md:block text-[11px] text-slate-400 mt-0.5">يفصل عند التسريب الأرضي. زر Test الأصفر يعمل فعلاً!</p>
+            </div>
+            <div onclick="selectComponentType('TIMER')" id="comp-TIMER" class="comp-card cursor-pointer p-2 md:p-2.5 rounded-xl border border-slate-700 bg-slate-800/60 hover:border-sky-400 transition">
+                <div class="flex flex-wrap items-center justify-between gap-1"><span class="font-bold text-[11px] md:text-xs text-white">مؤقت زمني (Timer)</span><span class="px-1.5 py-0.5 text-[9px] md:text-[10px] rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 whitespace-nowrap">Digital 220V</span></div>
+                <p class="hidden md:block text-[11px] text-slate-400 mt-0.5">L/N تغذية، و OUT خرج مفتاح. انقر شاشته لتبديل ON/OFF.</p>
+            </div>
+            <div onclick="selectComponentType('CONTACTOR')" id="comp-CONTACTOR" class="comp-card cursor-pointer p-2 md:p-2.5 rounded-xl border border-slate-700 bg-slate-800/60 hover:border-sky-400 transition">
+                <div class="flex flex-wrap items-center justify-between gap-1"><span class="font-bold text-[11px] md:text-xs text-white">كونتاكتور (Contactor)</span><span class="px-1.5 py-0.5 text-[9px] md:text-[10px] rounded bg-purple-500/20 text-purple-300 border border-purple-500/30 whitespace-nowrap">2P - 40A</span></div>
+                <p class="hidden md:block text-[11px] text-slate-400 mt-0.5">ملف A1/A2 يغلق أطراف القدرة L1→T1 و L2→T2.</p>
+            </div>
+            <div onclick="selectComponentType('MCB_1P')" id="comp-MCB_1P" class="comp-card cursor-pointer p-2 md:p-2.5 rounded-xl border border-slate-700 bg-slate-800/60 hover:border-sky-400 transition">
+                <div class="flex flex-wrap items-center justify-between gap-1"><span class="font-bold text-[11px] md:text-xs text-white">قاطع فرعي (1P MCB)</span><span class="px-1.5 py-0.5 text-[9px] md:text-[10px] rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 whitespace-nowrap">1P - C16A</span></div>
+                <p class="hidden md:block text-[11px] text-slate-400 mt-0.5">حماية خط تغذية المنزل من الحمل الزائد والقصر.</p>
+            </div>
+            <div onclick="selectComponentType('PILOT_LAMP')" id="comp-PILOT_LAMP" class="comp-card cursor-pointer p-2 md:p-2.5 rounded-xl border border-slate-700 bg-slate-800/60 hover:border-sky-400 transition">
+                <div class="flex flex-wrap items-center justify-between gap-1"><span class="font-bold text-[11px] md:text-xs text-white">لمبة فحص (Pilot Lamp)</span><span class="px-1.5 py-0.5 text-[9px] md:text-[10px] rounded bg-lime-500/20 text-lime-300 border border-lime-500/30 whitespace-nowrap">LED 220V</span></div>
+                <p class="hidden md:block text-[11px] text-slate-400 mt-0.5">X1 للحار و X2 للنيوترال، تضيء عند وجود جهد.</p>
+            </div>
         </div>
-        <div class="text-[11px] font-bold text-sky-400/90 px-1 pt-2">⚡ قسم التحكم والحماية AC (السكة السفلية)</div>
-        <div onclick="selectComponentType('RCCB')" id="comp-RCCB" class="comp-card cursor-pointer p-2.5 rounded-xl border border-slate-700 bg-slate-800/60 hover:border-sky-400 transition">
-            <div class="flex items-center justify-between"><span class="font-bold text-xs text-white">قاطع أمان حياة (RCCB)</span><span class="px-1.5 py-0.5 text-[10px] rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">40A - 30mA</span></div>
-            <p class="text-[11px] text-slate-400 mt-0.5">يفصل عند التسريب الأرضي. زر Test الأصفر يعمل فعلاً!</p>
+        <div class="hidden md:block p-2 rounded-xl bg-slate-900/90 border border-slate-700/80 text-[11px] text-slate-300">
+            💡 انقر خانة <span class="text-sky-300 font-semibold">فارغة</span> للتركيب، وانقر قاطعاً <span class="text-rose-300 font-semibold">مركّباً</span> لفكّه. في وضع الاستعراض انقر الذراع لتبديل ON/OFF (الأحمر = ON، الأخضر = OFF كما في القواطع الحقيقية).
         </div>
-        <div onclick="selectComponentType('TIMER')" id="comp-TIMER" class="comp-card cursor-pointer p-2.5 rounded-xl border border-slate-700 bg-slate-800/60 hover:border-sky-400 transition">
-            <div class="flex items-center justify-between"><span class="font-bold text-xs text-white">مؤقت زمني (Timer)</span><span class="px-1.5 py-0.5 text-[10px] rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">Digital 220V</span></div>
-            <p class="text-[11px] text-slate-400 mt-0.5">L/N تغذية، و OUT خرج مفتاح. انقر شاشته لتبديل ON/OFF.</p>
-        </div>
-        <div onclick="selectComponentType('CONTACTOR')" id="comp-CONTACTOR" class="comp-card cursor-pointer p-2.5 rounded-xl border border-slate-700 bg-slate-800/60 hover:border-sky-400 transition">
-            <div class="flex items-center justify-between"><span class="font-bold text-xs text-white">كونتاكتور (Contactor)</span><span class="px-1.5 py-0.5 text-[10px] rounded bg-purple-500/20 text-purple-300 border border-purple-500/30">2P - 40A</span></div>
-            <p class="text-[11px] text-slate-400 mt-0.5">ملف A1/A2 يغلق أطراف القدرة L1→T1 و L2→T2.</p>
-        </div>
-        <div onclick="selectComponentType('MCB_1P')" id="comp-MCB_1P" class="comp-card cursor-pointer p-2.5 rounded-xl border border-slate-700 bg-slate-800/60 hover:border-sky-400 transition">
-            <div class="flex items-center justify-between"><span class="font-bold text-xs text-white">قاطع فرعي (1P MCB)</span><span class="px-1.5 py-0.5 text-[10px] rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">1P - C16A</span></div>
-            <p class="text-[11px] text-slate-400 mt-0.5">حماية خط تغذية المنزل من الحمل الزائد والقصر.</p>
-        </div>
-        <div onclick="selectComponentType('PILOT_LAMP')" id="comp-PILOT_LAMP" class="comp-card cursor-pointer p-2.5 rounded-xl border border-slate-700 bg-slate-800/60 hover:border-sky-400 transition">
-            <div class="flex items-center justify-between"><span class="font-bold text-xs text-white">لمبة فحص (Pilot Lamp)</span><span class="px-1.5 py-0.5 text-[10px] rounded bg-lime-500/20 text-lime-300 border border-lime-500/30">LED 220V</span></div>
-            <p class="text-[11px] text-slate-400 mt-0.5">X1 للحار و X2 للنيوترال، تضيء عند وجود جهد.</p>
-        </div>
-    </div>
-    <div class="p-2 rounded-xl bg-slate-900/90 border border-slate-700/80 text-[11px] text-slate-300">
-        💡 انقر خانة <span class="text-sky-300 font-semibold">فارغة</span> للتركيب، وانقر قاطعاً <span class="text-rose-300 font-semibold">مركّباً</span> لفكّه. في وضع الاستعراض انقر الذراع لتبديل ON/OFF (الأحمر = ON، الأخضر = OFF كما في القواطع الحقيقية).
-    </div>
-</aside>
+    </aside>
 
-<aside id="panel-wiring" class="fixed right-4 top-24 w-72 glass-panel rounded-2xl p-4 z-10 flex flex-col gap-3 transition-transform duration-300 translate-x-full shadow-2xl">
-    <div class="border-b border-slate-700 pb-2">
-        <h2 class="font-bold text-sm text-amber-400">🔌 توصيل الأسلاك</h2>
-        <p class="text-xs text-slate-400">انقر برغياً ثم الآخر. انقر سلكاً لحذفه. Esc للإلغاء.</p>
-    </div>
-    <div class="grid grid-cols-3 gap-2">
-        <button onclick="selectWireColor('#ef4444','حار / موجب')" id="wire-red" class="wire-btn p-2.5 rounded-xl border-2 border-white bg-red-600/30 flex flex-col items-center gap-1 transition"><span class="w-4 h-4 rounded-full bg-red-500 shadow"></span><span class="text-[11px] font-bold">حار / موجب</span></button>
-        <button onclick="selectWireColor('#3b82f6','بارد / سالب')" id="wire-blue" class="wire-btn p-2.5 rounded-xl border border-slate-700 bg-blue-600/20 flex flex-col items-center gap-1 transition"><span class="w-4 h-4 rounded-full bg-blue-500 shadow"></span><span class="text-[11px] font-bold">بارد / سالب</span></button>
-        <button onclick="selectWireColor('#22c55e','أرضي')" id="wire-green" class="wire-btn p-2.5 rounded-xl border border-slate-700 bg-green-600/20 flex flex-col items-center gap-1 transition"><span class="w-4 h-4 rounded-full bg-green-500 shadow"></span><span class="text-[11px] font-bold">أرضي</span></button>
-    </div>
-    <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-700/80 space-y-1.5 text-[11px]">
-        <h3 class="font-bold text-slate-200">📋 المخطط المقترح:</h3>
-        <ul class="space-y-1 text-slate-400 list-disc list-inside">
-            <li><span class="text-amber-300">DC:</span> PV+/PV- ➔ قاطع DC (IN) ➔ (OUT) إلى تغذية الإنفرتر + مانع الصواعق.</li>
-            <li><span class="text-green-300">الأرضي:</span> PE الخاص بمانع الصواعق ➔ بارة التأريض.</li>
-            <li><span class="text-emerald-300">AC:</span> مخرج الإنفرتر L/N ➔ RCCB (L/N علوي).</li>
-            <li><span class="text-purple-300">التحكم:</span> RCCB-L ➔ التايمر L ➔ خرج التايمر ➔ A1، و A2 ➔ بارة N.</li>
-            <li><span class="text-cyan-300">القدرة:</span> RCCB-L ➔ L1، ثم T1 ➔ القاطع الفرعي ➔ HOME L، و HOME N من بارة N.</li>
-        </ul>
-        <p class="text-slate-500">لا تعرف الحل؟ اضغط «🎓 الحل النموذجي» في الأعلى.</p>
-    </div>
-    <button onclick="undoLastWire()" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-600 transition">↩️ تراجع عن آخر سلك</button>
-</aside>
+<aside id="panel-wiring" class="panel-sheet panel-hidden glass-panel">
+        <div class="flex justify-between items-start gap-2 border-b border-slate-700 pb-2">
+            <div>
+                <h2 class="font-bold text-sm text-amber-400">🔌 توصيل الأسلاك</h2>
+                <p class="text-[11px] md:text-xs text-slate-400">انقر برغياً ثم الآخر. انقر سلكاً لحذفه.</p>
+            </div>
+            <button onclick="setMode('view')" class="md:hidden w-7 h-7 shrink-0 rounded-lg bg-slate-800 text-slate-300 border border-slate-600 text-sm leading-none">✕</button>
+        </div>
+        <div class="flex-1 min-h-0 overflow-y-auto space-y-2">
+            <div class="grid grid-cols-3 gap-2">
+                <button onclick="selectWireColor('#ef4444','حار / موجب')" id="wire-red" class="wire-btn p-2 md:p-2.5 rounded-xl border-2 border-white bg-red-600/30 flex flex-col items-center gap-1 transition"><span class="w-4 h-4 rounded-full bg-red-500 shadow"></span><span class="text-[11px] font-bold">حار / موجب</span></button>
+                <button onclick="selectWireColor('#3b82f6','بارد / سالب')" id="wire-blue" class="wire-btn p-2 md:p-2.5 rounded-xl border border-slate-700 bg-blue-600/20 flex flex-col items-center gap-1 transition"><span class="w-4 h-4 rounded-full bg-blue-500 shadow"></span><span class="text-[11px] font-bold">بارد / سالب</span></button>
+                <button onclick="selectWireColor('#22c55e','أرضي')" id="wire-green" class="wire-btn p-2 md:p-2.5 rounded-xl border border-slate-700 bg-green-600/20 flex flex-col items-center gap-1 transition"><span class="w-4 h-4 rounded-full bg-green-500 shadow"></span><span class="text-[11px] font-bold">أرضي</span></button>
+            </div>
+            <details id="wiring-guide" class="bg-slate-900/80 rounded-xl border border-slate-700/80 text-[11px]">
+                <summary class="cursor-pointer p-2.5 font-bold text-slate-200">📋 المخطط المقترح (اضغط للعرض)</summary>
+                <div class="px-3 pb-3 space-y-1.5">
+                    <ul class="space-y-1 text-slate-400 list-disc list-inside">
+                        <li><span class="text-amber-300">DC:</span> PV+/PV- ➔ قاطع DC (IN) ➔ (OUT) إلى تغذية الإنفرتر + مانع الصواعق.</li>
+                        <li><span class="text-green-300">الأرضي:</span> PE الخاص بمانع الصواعق ➔ بارة التأريض.</li>
+                        <li><span class="text-emerald-300">AC:</span> مخرج الإنفرتر L/N ➔ RCCB (L/N علوي).</li>
+                        <li><span class="text-purple-300">التحكم:</span> RCCB-L ➔ التايمر L ➔ خرج التايمر ➔ A1، و A2 ➔ بارة N.</li>
+                        <li><span class="text-cyan-300">القدرة:</span> RCCB-L ➔ L1، ثم T1 ➔ القاطع الفرعي ➔ HOME L، و HOME N من بارة N.</li>
+                    </ul>
+                    <p class="text-slate-500">لا تعرف الحل؟ اضغط «🎓 الحل النموذجي» في الأعلى.</p>
+                </div>
+            </details>
+        </div>
+        <button onclick="undoLastWire()" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-600 transition">↩️ تراجع عن آخر سلك</button>
+    </aside>
 
-<div id="toast-box" class="fixed bottom-16 left-1/2 -translate-x-1/2 z-20 pointer-events-none transition-all duration-300 opacity-0 translate-y-4">
-    <div id="toast-content" class="glass-panel px-5 py-3 rounded-2xl border border-sky-500/40 shadow-2xl flex items-center gap-3 text-sm font-semibold">
+<div id="toast-box" class="toast-pos fixed left-1/2 -translate-x-1/2 z-20 pointer-events-none transition-all duration-300 opacity-0 translate-y-4">
+    <div id="toast-content" class="glass-panel px-4 py-2 md:px-5 md:py-3 rounded-2xl border border-sky-500/40 shadow-2xl flex items-center gap-2 md:gap-3 text-xs md:text-sm font-semibold">
         <span id="toast-icon">ℹ️</span><span id="toast-text">مرحباً بك في المحاكي!</span>
     </div>
 </div>
 
-<footer class="fixed bottom-3 left-4 right-4 z-10 pointer-events-none flex justify-between items-center text-[11px] md:text-xs text-slate-400">
-    <div class="glass-panel px-3 py-1.5 rounded-xl pointer-events-auto">
+<div id="status-indicator" class="status-pos fixed z-10 glass-panel px-3 py-1.5 rounded-xl flex items-center gap-2 text-[11px] md:text-xs text-slate-300 pointer-events-none">
+    <span class="w-2.5 h-2.5 shrink-0 rounded-full bg-slate-500" id="status-dot"></span>
+    <span id="status-label">حالة النظام: قيد التجميع</span>
+</div>
+
+<footer class="hidden md:block fixed bottom-3 right-4 z-10 pointer-events-none text-xs text-slate-400">
+    <div class="glass-panel px-3 py-1.5 rounded-xl">
         🖱️ <span class="text-slate-200">أيسر:</span> تدوير | <span class="text-slate-200">أيمن / Shift / الأسهم:</span> تحريك | <span class="text-slate-200">العجلة:</span> زوم | <span class="text-slate-200">1 2 3:</span> الأوضاع
-    </div>
-    <div id="status-indicator" class="glass-panel px-3 py-1.5 rounded-xl pointer-events-auto flex items-center gap-2">
-        <span class="w-2.5 h-2.5 rounded-full bg-slate-500" id="status-dot"></span>
-        <span id="status-label">حالة النظام: قيد التجميع</span>
     </div>
 </footer>
 
-<div id="report-modal" class="fixed inset-0 z-30 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4">
-    <div class="glass-panel max-w-lg w-full rounded-3xl p-6 border border-slate-600 shadow-2xl">
-        <div class="flex items-center gap-3 mb-4">
-            <div id="report-icon" class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl bg-emerald-500/20 text-emerald-400">✅</div>
+<div id="report-modal" class="fixed inset-x-0 bottom-0 md:inset-0 z-30 hidden items-end md:items-center justify-center md:p-4 md:bg-black/70 md:backdrop-blur-sm pointer-events-none md:pointer-events-auto">
+    <div class="glass-panel pointer-events-auto w-full md:max-w-lg rounded-t-3xl md:rounded-3xl p-4 md:p-6 border border-slate-600 shadow-2xl flex flex-col max-h-[46vh] md:max-h-[85vh]" style="padding-bottom: calc(1rem + env(safe-area-inset-bottom));">
+        <div class="flex items-center gap-3 mb-3 md:mb-4">
+            <div id="report-icon" class="w-12 h-12 shrink-0 rounded-2xl flex items-center justify-center text-2xl bg-emerald-500/20 text-emerald-400">✅</div>
             <div>
-                <h3 id="report-title" class="text-lg font-bold text-white">نتيجة فحص الطبلون</h3>
+                <h3 id="report-title" class="text-base md:text-lg font-bold text-white leading-tight">نتيجة فحص الطبلون</h3>
                 <p id="report-subtitle" class="text-xs text-slate-400">تقرير السلامة الكهربائية</p>
             </div>
         </div>
-        <div id="report-body" class="space-y-2 text-sm text-slate-300 bg-slate-900/80 p-4 rounded-2xl border border-slate-800 max-h-72 overflow-y-auto"></div>
-        <button onclick="closeReport()" class="mt-5 w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm transition">حسناً، فهمت</button>
+        <div id="report-body" class="space-y-2 text-xs md:text-sm text-slate-300 bg-slate-900/80 p-3 md:p-4 rounded-2xl border border-slate-800 overflow-y-auto flex-1 min-h-0"></div>
+        <button onclick="closeReport()" class="mt-3 md:mt-5 w-full py-2 md:py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm transition">حسناً، فهمت</button>
     </div>
 </div>
 
@@ -372,10 +398,11 @@ let currentMode = 'view', selectedComponentType = 'DC_PV', selectedWireColor = '
 const dinSlots = [];
 let selectedTerminal = null, highlightRing = null, hoverSlot = null, maxAniso = 1;
 let isDragging = false, isPanning = false, previousMousePosition = { x: 0, y: 0 };
-let cameraAngle = { theta: 0, phi: Math.PI / 2.1 }, cameraRadius = 27;
+function defRadius() { return Math.max(27, 8.2 / (Math.tan(21 * Math.PI / 180) * (innerWidth / innerHeight))); }
+let cameraAngle = { theta: 0, phi: Math.PI / 2.1 }, cameraRadius = defRadius();
 const cameraTarget = new THREE.Vector3(0, 1.6, 0);
 let houseWindowsMat, houseLight, porchMat, invScreenMat, invCtx, invTex, invKey = '';
-let sunLight, hemiLight, fillLight, sunMesh, moonMesh, faultLight;
+let sunLight, hemiLight, fillLight, sunMesh, faultLight;
 let simState = null;
 const FLOOR_Y = -6.2;
 
@@ -478,7 +505,6 @@ function buildRoom() {
     const floor = mk(new THREE.PlaneGeometry(100, 50), new THREE.MeshStandardMaterial({ map: ft, roughness: 0.8 }), 0, FLOOR_Y, 23); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
     // شمس وقمر
     sunMesh = mk(new THREE.SphereGeometry(0.9, 24, 24), new THREE.MeshBasicMaterial({ color: 0xfde047 }), -15, 10.5, -1.2); scene.add(sunMesh);
-    moonMesh = mk(new THREE.SphereGeometry(0.7, 24, 24), new THREE.MeshBasicMaterial({ color: 0xe2e8f0 }), -15, 10.5, -1.2); moonMesh.visible = false; scene.add(moonMesh);
 }
 
 // ---------- هيكل الطبلون ----------
@@ -526,13 +552,14 @@ function buildDinRailsAndSlots() {
 }
 
 // ---------- أطراف التوصيل ----------
+const HIT = (window.matchMedia && matchMedia("(pointer: coarse)").matches) ? 0.38 : 0.24;
 function createScrewTerminal(x, y, z, id, label, colorHex) {
     const group = new THREE.Group();
     const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.12, 20), stdMat(colorHex, 0.4)); ring.rotation.x = Math.PI / 2; group.add(ring);
     const head = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.16, 20), metalMat); head.rotation.x = Math.PI / 2; group.add(head);
     group.add(mk(new THREE.BoxGeometry(0.15, 0.032, 0.03), darkMat, 0, 0, 0.082));
     group.add(mk(new THREE.BoxGeometry(0.032, 0.15, 0.03), darkMat, 0, 0, 0.082));
-    const hit = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 12), invisMat);
+    const hit = new THREE.Mesh(new THREE.SphereGeometry(HIT, 12, 12), invisMat);
     hit.position.set(x, y, z);
     hit.userData = { isTerminal: true, id, label, worldPos: new THREE.Vector3(x, y, z + 0.1) };
     hit.add(group);
@@ -904,8 +931,7 @@ function removeWiresConnectedTo(id) {
 // ============================================================
 function drawInverter(s) {
     let l1, l2, l3, col;
-    if (!sunOn) { l1 = 'STANDBY'; l2 = 'NIGHT - NO PV'; l3 = ''; col = '#facc15'; }
-    else if (s.hazard) { l1 = 'FAULT'; l2 = 'PROTECTION TRIP'; l3 = ''; col = '#f87171'; }
+    if (s.hazard) { l1 = 'FAULT'; l2 = 'PROTECTION TRIP'; l3 = ''; col = '#f87171'; }
     else if (s.dcOk) { l1 = 'PV  4.2 kW'; l2 = 'LOAD ' + s.loadKW.toFixed(1) + ' kW'; l3 = 'BAT +' + (4.2 - s.loadKW).toFixed(1) + ' kW'; col = '#4ade80'; }
     else { l1 = 'STANDBY'; l2 = 'CHECK DC WIRING'; l3 = ''; col = '#38bdf8'; }
     const key = l1 + l2 + l3; if (key === invKey) return; invKey = key;
@@ -941,7 +967,6 @@ function updateSimulation() {
     else if (on && insp.level === 'ok') { txt = 'يعمل بكفاءة وأمان ⚡🏠'; cls = 'bg-emerald-400 animate-ping'; }
     else if (on) { txt = 'يعمل — لكن غير مطابق لشروط الأمان ⚠️'; cls = 'bg-amber-400'; }
     else if (s.dcOk) { txt = 'الإنفرتر يعمل — لا تغذية للمنزل'; cls = 'bg-sky-400'; }
-    else if (!sunOn) { txt = 'ليل: لا توليد من الألواح 🌙'; cls = 'bg-indigo-400'; }
     else { txt = 'حالة النظام: قيد التجميع'; cls = 'bg-slate-500'; }
     dot.className = 'w-2.5 h-2.5 rounded-full ' + cls; lbl.textContent = txt;
     if (tripsThisUpdate.length) { playResultSound(false); showToast(tripsThisUpdate[0], 'warning'); }
@@ -953,6 +978,7 @@ function updateSimulation() {
 // ============================================================
 function testSystem() {
     initAudio();
+    if (innerWidth < 768 && currentMode !== 'view') setMode('view', true);
     const insp = updateSimulation();
     const s = simState;
     const modal = document.getElementById('report-modal'), body = document.getElementById('report-body');
@@ -964,9 +990,9 @@ function testSystem() {
     if (insp.level === 'ok' && s.homeOn) { playResultSound(true); icon.className = 'w-12 h-12 rounded-2xl flex items-center justify-center text-2xl bg-emerald-500/20 text-emerald-400'; icon.textContent = '⚡'; title.textContent = 'المنظومة تعمل والمنزل مضاء بأمان!'; sub.textContent = 'مطابقة لشروط الحماية'; }
     else if (s.homeOn) { playResultSound(false); icon.className = 'w-12 h-12 rounded-2xl flex items-center justify-center text-2xl bg-amber-500/20 text-amber-400'; icon.textContent = '⚠️'; title.textContent = 'المنزل يعمل لكن الطبلون غير آمن'; sub.textContent = 'راجع ملاحظات الحماية'; }
     else { playResultSound(false); icon.className = 'w-12 h-12 rounded-2xl flex items-center justify-center text-2xl bg-rose-500/20 text-rose-400'; icon.textContent = '⚠️'; title.textContent = 'تقرير الفحص الهندسي'; sub.textContent = 'المنزل غير مغذّى حالياً'; }
-    modal.classList.remove('hidden'); modal.classList.add('flex');
+    modal.classList.remove('hidden'); modal.classList.add('flex'); applyViewOffset();
 }
-function closeReport() { const m = document.getElementById('report-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+function closeReport() { const m = document.getElementById('report-modal'); m.classList.add('hidden'); m.classList.remove('flex'); applyViewOffset(); }
 
 // ============================================================
 // 12. الحل النموذجي
@@ -1001,9 +1027,9 @@ function updateCameraPosition() {
 function clampTarget() {
     cameraTarget.x = Math.max(-22, Math.min(22, cameraTarget.x)); cameraTarget.y = Math.max(-8, Math.min(14, cameraTarget.y)); cameraTarget.z = Math.max(-4, Math.min(8, cameraTarget.z));
 }
-function resetCamera() { cameraAngle = { theta: 0, phi: Math.PI / 2.1 }; cameraRadius = 27; cameraTarget.set(0, 1.6, 0); updateCameraPosition(); showToast('تم إعادة توسيط الكاميرا', 'info'); }
+function resetCamera() { cameraAngle = { theta: 0, phi: Math.PI / 2.1 }; cameraRadius = defRadius(); cameraTarget.set(0, 1.6, 0); updateCameraPosition(); showToast('تم إعادة توسيط الكاميرا', 'info'); }
 function panCamera(dx, dy) {
-    const sp = cameraRadius * 0.0014, right = new THREE.Vector3(), up = new THREE.Vector3();
+    const sp = 2 * Math.tan(21 * Math.PI / 180) * cameraRadius / innerHeight, right = new THREE.Vector3(), up = new THREE.Vector3();
     camera.updateMatrixWorld(); camera.matrixWorld.extractBasis(right, up, new THREE.Vector3());
     cameraTarget.addScaledVector(right, -dx * sp); cameraTarget.addScaledVector(up, dy * sp); clampTarget(); updateCameraPosition();
 }
@@ -1035,7 +1061,7 @@ function setupEvents() {
     window.addEventListener('mouseup', () => { isDragging = false; isPanning = false; });
     dom.addEventListener('wheel', e => {
         e.preventDefault();
-        const prev = cameraRadius; cameraRadius = Math.max(2.5, Math.min(50, cameraRadius + e.deltaY * 0.02));
+        const prev = cameraRadius; cameraRadius = Math.max(2.5, Math.min(70, cameraRadius + e.deltaY * 0.02));
         if (e.deltaY < 0 && prev > 3) {
             const nx = (e.clientX / window.innerWidth) * 2 - 1, ny = -(e.clientY / window.innerHeight) * 2 + 1;
             const right = new THREE.Vector3(), up = new THREE.Vector3(); camera.updateMatrixWorld(); camera.matrixWorld.extractBasis(right, up, new THREE.Vector3());
@@ -1063,7 +1089,7 @@ function setupEvents() {
         } else if (e.touches.length === 2 && isPanning) {
             const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
             const mid = { x: (e.touches[0].clientX + e.touches[1].clientX) / 2, y: (e.touches[0].clientY + e.touches[1].clientY) / 2 };
-            cameraRadius = Math.max(2.5, Math.min(50, cameraRadius - (d - lastDist) * 0.05));
+            cameraRadius = Math.max(2.5, Math.min(70, cameraRadius * lastDist / Math.max(d, 1)));
             panCamera(mid.x - lastMid.x, mid.y - lastMid.y); lastDist = d; lastMid = mid;
         }
     }, { passive: true });
@@ -1078,7 +1104,7 @@ function setupEvents() {
 
     // تلميحات عند المرور
     dom.addEventListener('pointermove', e => {
-        if (isDragging || isPanning) { tip.style.display = 'none'; return; }
+        if (isDragging || isPanning || e.pointerType === 'touch') { tip.style.display = 'none'; return; }
         setRay(e); let text = null;
         if (currentMode === 'wire') {
             const h = raycaster.intersectObjects(terminals); if (h.length) text = '🔩 ' + h[0].object.userData.label;
@@ -1119,21 +1145,29 @@ function setupEvents() {
             if (h.length) { const u = h[0].object.userData; if (u.isTest) pressTest(u.slotIndex); else if (u.isToggle) toggleBreakerSwitch(u.slotIndex); }
         }
     });
-    window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+    window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); applyViewOffset(); });
 }
 
 // ============================================================
 // 14. الواجهة
 // ============================================================
-function setMode(mode) {
+function applyViewOffset() {
+    const W = window.innerWidth, H = window.innerHeight;
+    const modal = document.getElementById('report-modal');
+    const open = W < 768 && (currentMode !== 'view' || (modal && modal.classList.contains('flex')));
+    if (open) camera.setViewOffset(W, H, 0, Math.round(H * 0.13), W, H); else camera.clearViewOffset();
+    camera.updateProjectionMatrix();
+}
+function setMode(mode, quiet) {
     currentMode = mode; selectedTerminal = null; hoverSlot = null; if (highlightRing) highlightRing.visible = false;
     ['view', 'mount', 'wire'].forEach(m => {
-        document.getElementById('mode-' + m).className = 'px-3 py-2 rounded-xl text-xs md:text-sm font-semibold transition flex items-center gap-1.5 ' + (m === mode ? 'bg-sky-600 text-white shadow' : 'text-slate-300 hover:bg-slate-800');
+        document.getElementById('mode-' + m).className = 'flex-1 md:flex-none justify-center px-2 md:px-3 py-2 rounded-xl text-xs md:text-sm font-semibold transition flex items-center gap-1 md:gap-1.5 whitespace-nowrap ' + (m === mode ? 'bg-sky-600 text-white shadow' : 'text-slate-300 hover:bg-slate-800');
     });
-    document.getElementById('panel-components').classList.toggle('translate-x-full', mode !== 'mount');
-    document.getElementById('panel-wiring').classList.toggle('translate-x-full', mode !== 'wire');
+    document.getElementById('panel-components').classList.toggle('panel-hidden', mode !== 'mount');
+    document.getElementById('panel-wiring').classList.toggle('panel-hidden', mode !== 'wire');
     refreshSlots();
-    showToast({ view: 'وضع الاستعراض: حرّك الكاميرا أو بدّل أذرع القواطع', mount: 'وضع التركيب: اختر قاطعاً وانقر خانة على السكة', wire: 'وضع التوصيل: انقر برغي البداية ثم برغي النهاية' }[mode], 'info');
+    applyViewOffset();
+    if (!quiet) showToast({ view: 'وضع الاستعراض: حرّك الكاميرا أو بدّل أذرع القواطع', mount: 'وضع التركيب: اختر قاطعاً وانقر خانة على السكة', wire: 'وضع التوصيل: انقر برغي البداية ثم برغي النهاية' }[mode], 'info');
 }
 function selectComponentType(type) {
     selectedComponentType = type;
@@ -1146,14 +1180,6 @@ function selectWireColor(hex, name) {
     const a = document.getElementById({ '#ef4444': 'wire-red', '#3b82f6': 'wire-blue', '#22c55e': 'wire-green' }[hex]);
     if (a) { a.classList.remove('border', 'border-slate-700'); a.classList.add('border-2', 'border-white'); }
     showToast('تم اختيار سلك: ' + name, 'info');
-}
-function toggleSun() {
-    sunOn = !sunOn;
-    const day = sunOn;
-    scene.background.setHex(day ? 0x16233a : 0x05080f); scene.fog.color.setHex(day ? 0x16233a : 0x05080f);
-    sunLight.intensity = day ? 0.95 : 0.12; hemiLight.intensity = day ? 0.6 : 0.22; sunMesh.visible = day; moonMesh.visible = !day;
-    const b = document.getElementById('btn-sun'); b.textContent = day ? '☀️ نهار' : '🌙 ليل';
-    updateSimulation(); showToast(day ? 'نهار: الألواح تولّد' : 'ليل: لا توليد من الألواح', 'info');
 }
 function resetAll(silent) {
     while (wires.length) disposeWire(wires.pop());
@@ -1180,6 +1206,11 @@ function animate() {
 }
 function startApp() {
     init3D(); selectComponentType('DC_PV'); updateSimulation(); animate();
+    const hdr = document.getElementById('app-header');
+    const setH = () => document.documentElement.style.setProperty('--hdr', Math.round(hdr.getBoundingClientRect().bottom) + 'px');
+    setH(); window.addEventListener('resize', setH); if (window.ResizeObserver) new ResizeObserver(setH).observe(hdr);
+    const g = document.getElementById('wiring-guide'); if (g && innerWidth >= 768) g.open = true;
+    applyViewOffset();
     setInterval(() => mountedBreakers.forEach(b => { if (b.type === 'TIMER') drawTimerLCD(b); }), 1000);
     showToast('مرحباً! اضغط «🎓 الحل النموذجي» لترى الطبلون كاملاً، أو ابدأ بـ «تركيب القواطع»', 'info');
 }
