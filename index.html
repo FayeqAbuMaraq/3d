@@ -36,7 +36,57 @@
             .toast-pos { top: auto; bottom: 4rem; }
             .status-pos { top: auto; bottom: 12px; left: 16px; }
         }
-    </style>
+
+        #stage-hud { position: fixed; z-index: 12; left: 8px; right: 8px; top: calc(var(--hdr, 150px) + 40px); max-height: 30vh; overflow-y: auto; }
+        @media (min-width: 768px) { #stage-hud { right: auto; left: 16px; width: 300px; top: calc(var(--hdr, 96px) + 8px); max-height: calc(100vh - var(--hdr, 96px) - 80px); } }
+    
+        #spot { display: none; position: fixed; z-index: 13; transform: translate(-50%, -50%); white-space: nowrap; font: 800 17px Cairo, sans-serif; color: #0f172a; background: #fbbf24; border: 3px solid #fff; border-radius: 999px; padding: 12px 24px; cursor: pointer; animation: spot 1.4s infinite; }
+        @keyframes spot { 0%, 100% { box-shadow: 0 0 0 0 rgba(251,191,36,.7); } 50% { box-shadow: 0 0 0 14px rgba(251,191,36,0); } }
+        #workshop .card { padding: 10px; border-radius: 12px; background: #172338; border: 1px solid #334155; margin-bottom: 8px; }
+        #workshop .card.goal { border: 2px solid #fbbf24; }
+        #workshop .nums { display: flex; gap: 8px; margin-top: 6px; } #workshop .nums span { flex: 1; text-align: center; background: #0f172a; border-radius: 10px; padding: 6px; font-size: 12px; }
+        #workshop .nums i { display: block; font-style: normal; font-weight: 800; font-size: 20px; }
+        #workshop .tools { margin-top: 8px; } #workshop .add { background: #0369a1; flex: 1; font-weight: 700; }
+        #workshop .next { margin-top: 8px; font-weight: 700; color: #fde68a; }
+        #workshop .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 10px; margin-top: 6px; border-radius: 8px; background: #0f172a; }
+        #workshop .row.yes { background: #064e3b; } #workshop .row b { font-size: 16px; }
+        #workshop { display: none; position: fixed; inset: 0; z-index: 45; overflow-y: auto; background: #0f172a; color: #f1f5f9; font-family: Cairo, sans-serif; font-size: 13px; }
+        #workshop .in { max-width: 560px; margin: 0 auto; padding: 12px 16px 24px; display: flex; flex-direction: column; gap: 10px; }
+        #workshop p { margin: 0; } #workshop small { color: #94a3b8; display: block; }
+        #workshop .head, #workshop .tools { display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+        #workshop button, #workshop select { font: inherit; color: #f1f5f9; background: #1e293b; border: 1px solid #475569; border-radius: 10px; padding: 7px 12px; cursor: pointer; }
+        #workshop select { margin-inline-start: 6px; } #workshop .go { background: #059669; flex: 1; font-weight: 700; }
+        #workshop svg { width: 100%; height: auto; background: #172338; border-radius: 14px; direction: rtl; margin: 8px 0 4px; } #workshop .t, #workshop .w { cursor: pointer; }
+        #ws-info, #ws-hint, #ws-msg { padding: 10px; border-radius: 12px; background: #172338; }
+        #ws-hint { border: 1px solid #f59e0b; color: #fde68a; } #ws-msg.bad { background: #4c0519; } #ws-msg.ok { background: #064e3b; }
+        #workshop .apps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } #workshop .apps .on { background: #0369a1; border-color: #38bdf8; }
+        #workshop .line { margin-top: 8px; padding: 10px; border-radius: 12px; border: 1px solid #475569; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+        #workshop .line.good { border-color: #22c55e; } #workshop .line.hot { border-color: #ef4444; background: #4c0519; }
+        #workshop .bar { height: 8px; background: #334155; border-radius: 4px; margin: 6px 0; overflow: hidden; } #workshop .bar i { display: block; height: 100%; }
+        /* التجاوب مع الشاشات */
+        #workshop .foot { position: sticky; bottom: 0; background: #0f172a; padding: 8px 0; margin: 0; }
+        @media (max-width: 767px) { #app-header > div:last-child { flex-wrap: wrap !important; justify-content: center !important; overflow: visible !important; } }
+        @media (max-width: 1100px), (max-height: 500px) { #app-header > div:first-child { display: none !important; } }
+        @media (min-width: 768px) { #app-header ~ aside.panel-sheet { top: calc(var(--hdr, 96px) + 8px) !important; } }
+        @media (min-width: 768px) { #app-header ~ #panel-wiring.panel-sheet { bottom: 64px !important; } }
+        @media (max-height: 500px) and (min-width: 560px) {
+            #app-header { flex-direction: row !important; flex-wrap: nowrap !important; justify-content: center !important; padding: 4px !important; gap: 4px !important; }
+            #app-header button { font-size: 10px !important; padding: 5px 6px !important; gap: 2px !important; }
+            #app-header ~ aside.panel-sheet { bottom: 6px !important; padding: 8px !important; }
+            #panel-wiring .wire-btn { padding: 3px !important; }
+        }
+        @media (max-width: 767px) and (orientation: landscape) { #app-header ~ aside.panel-sheet { max-height: 55vh !important; } }
+        @media (min-width: 760px), (orientation: landscape) and (min-width: 560px) {
+            #workshop .in { max-width: 1100px; }
+            #workshop #ws-board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); column-gap: 14px; align-content: start; align-items: start; }
+            #workshop #ws-board > * { grid-column: 1; }
+            #workshop #ws-board > svg { grid-column: 2; grid-row: 1 / span 9; margin: 0; max-height: calc(100vh - 160px); max-height: calc(100dvh - 160px); min-height: 240px; }
+        }
+        @media (max-height: 500px) {
+            #workshop .in { padding-top: 6px; gap: 6px; } #workshop .card { padding: 6px; margin-bottom: 4px; } #workshop .nums { margin-top: 2px; } #workshop .nums i { font-size: 15px; } #workshop .nums span { padding: 2px; }
+            #workshop button, #workshop select { padding: 4px 10px; }
+        }
+        </style>
 </head>
 <body class="text-slate-100">
 
@@ -61,6 +111,7 @@
     </div>
 
     <div class="glass-panel p-0.5 md:p-1.5 rounded-2xl pointer-events-auto flex items-center gap-1 md:gap-2 shadow-lg overflow-x-auto no-scrollbar">
+        <button onclick="openStages()" class="shrink-0 whitespace-nowrap px-2 md:px-3 py-1.5 md:py-2 rounded-xl text-[11px] md:text-sm font-bold bg-amber-500 hover:bg-amber-400 text-slate-900">🏆 المراحل</button>
         <button onclick="loadReference()" title="يبني الحل النموذجي تلقائياً" class="shrink-0 whitespace-nowrap px-2 md:px-3 py-1.5 md:py-2 rounded-xl text-[11px] md:text-sm font-bold bg-indigo-500/20 hover:bg-indigo-500/40 text-indigo-200 border border-indigo-500/30 transition">🎓 الحل النموذجي</button>
         <button id="btn-test" onclick="testSystem()" class="shrink-0 whitespace-nowrap px-2 md:px-4 py-1.5 md:py-2 rounded-xl text-[11px] md:text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition flex items-center gap-1.5 md:gap-2 shadow-md"><span>⚡</span> فحص المنظومة</button>
         <button onclick="resetCamera()" title="إعادة توسيط الكاميرا" class="shrink-0 p-1.5 md:p-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/40 text-sky-300 border border-sky-500/30 transition">🎯</button>
@@ -127,6 +178,7 @@
                 <button onclick="selectWireColor('#3b82f6','بارد / سالب')" id="wire-blue" class="wire-btn p-2 md:p-2.5 rounded-xl border border-slate-700 bg-blue-600/20 flex flex-col items-center gap-1 transition"><span class="w-4 h-4 rounded-full bg-blue-500 shadow"></span><span class="text-[11px] font-bold">بارد / سالب</span></button>
                 <button onclick="selectWireColor('#22c55e','أرضي')" id="wire-green" class="wire-btn p-2 md:p-2.5 rounded-xl border border-slate-700 bg-green-600/20 flex flex-col items-center gap-1 transition"><span class="w-4 h-4 rounded-full bg-green-500 shadow"></span><span class="text-[11px] font-bold">أرضي</span></button>
             </div>
+            <div id="wire-list" class="space-y-1"></div>
             <details id="wiring-guide" class="bg-slate-900/80 rounded-xl border border-slate-700/80 text-[11px]">
                 <summary class="cursor-pointer p-2.5 font-bold text-slate-200">📋 المخطط المقترح (اضغط للعرض)</summary>
                 <div class="px-3 pb-3 space-y-1.5">
@@ -160,6 +212,39 @@
         🖱️ <span class="text-slate-200">أيسر:</span> تدوير | <span class="text-slate-200">أيمن / Shift / الأسهم:</span> تحريك | <span class="text-slate-200">العجلة:</span> زوم | <span class="text-slate-200">1 2 3:</span> الأوضاع
     </div>
 </footer>
+
+
+<div id="stage-hud" class="glass-panel rounded-2xl p-3 text-xs hidden">
+    <div class="flex items-center justify-between gap-2">
+        <b id="hud-title" class="text-sky-300"></b>
+        <button onclick="toggleHud()" id="hud-toggle" class="shrink-0 w-7 h-7 rounded-lg bg-slate-800 border border-slate-600">▲</button>
+    </div>
+    <div id="hud-content" class="mt-2 space-y-2">
+        <p id="hud-brief" class="text-slate-300"></p>
+        <ul id="hud-goals" class="space-y-1"></ul>
+        <p id="hud-stars" class="text-amber-300"></p>
+        <div id="hud-hint" class="hidden p-2 rounded-lg bg-slate-900/90 border border-amber-500/40 text-amber-200 space-y-1"></div>
+        <div class="flex gap-2">
+            <button onclick="showHint()" class="flex-1 py-1.5 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-200 font-bold">💡 تلميح</button>
+            <button onclick="startStage(activeStage)" class="flex-1 py-1.5 rounded-lg bg-slate-800 border border-slate-600 font-bold">🔄 إعادة</button>
+        </div>
+    </div>
+</div>
+
+<div id="stage-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 bg-black/70">
+    <div class="glass-panel w-full max-w-lg rounded-3xl p-4 flex flex-col max-h-[90vh]">
+        <h3 id="sm-title" class="text-lg font-bold mb-3"></h3>
+        <div id="sm-body" class="space-y-2 overflow-y-auto flex-1 min-h-0 text-sm"></div>
+        <div id="sm-actions" class="flex gap-2 mt-3"></div>
+    </div>
+</div>
+
+<button id="spot" onclick="startStage(spotStage)"></button>
+<div id="workshop"><div class="in">
+ <div class="head"><b id="ws-title"></b><span><button onclick="leaveAssembly()">⬅️ رجوع للمشهد</button> <button onclick="openStages()">📋 المراحل</button></span></div>
+ <p id="ws-brief"></p><div id="ws-board"></div><div id="ws-info"></div><div id="ws-msg"></div><div id="ws-hint"></div>
+ <div class="tools foot"><button class="go" onclick="wsCheck()">⚡ فحص وتشغيل</button><button onclick="showHint()">💡 تلميح</button><button onclick="startStage(activeStage)">🔄 إعادة</button></div>
+</div></div>
 
 <div id="report-modal" class="fixed inset-x-0 bottom-0 md:inset-0 z-30 hidden items-end md:items-center justify-center md:p-4 md:bg-black/70 md:backdrop-blur-sm pointer-events-none md:pointer-events-auto">
     <div class="glass-panel pointer-events-auto w-full md:max-w-lg rounded-t-3xl md:rounded-3xl p-4 md:p-6 border border-slate-600 shadow-2xl flex flex-col max-h-[46vh] md:max-h-[85vh]" style="padding-bottom: calc(1rem + env(safe-area-inset-bottom));">
@@ -1218,6 +1303,537 @@ window.onload = function () {
     let started = false; const go = () => { if (!started) { started = true; startApp(); } };
     try { Promise.race([document.fonts.load('700 20px Cairo', 'ابت'), new Promise(r => setTimeout(r, 1800))]).then(go, go); } catch (e) { go(); }
     setTimeout(go, 2200);
+};
+</script>
+
+<script>
+// ============================================================
+// 15. نظام المراحل (إضافة فوق المحاكي دون تعديل كوده)
+// ============================================================
+const R_ = 0xef4444, B_ = 0x3b82f6, G_ = 0x22c55e;
+const first = t => mountedBreakers.find(b => b.type === t);
+const closedNet = () => solve(new Set(), true, true);
+const linked = (a, b) => { const s = closedNet(); return s.net(a) === s.net(b); };
+
+const STAGES = [
+    { title: 'حماية خط الألواح', comp: 'DC_PV', brief: 'ركّب قاطع DC ووصّل الألواح بالإنفرتر من خلاله.',
+      mount: { DC_PV: 0 },
+      wires: [['PV_POS','B0_IN+',R_], ['PV_NEG','B0_IN-',B_], ['B0_OUT+','INV_PV_POS',R_], ['B0_OUT-','INV_PV_NEG',B_]],
+      goals: [
+        ['ركّب قاطع DC MCB', () => !!first('DC_PV')],
+        ['القاطع على التسلسل مع الموجب', () => !!first('DC_PV') && protects(first('DC_PV'), 'PV_POS', 'INV_PV_POS')],
+        ['القاطع على التسلسل مع السالب', () => !!first('DC_PV') && protects(first('DC_PV'), 'PV_NEG', 'INV_PV_NEG')],
+        ['الإنفرتر يستقبل الطاقة (القاطع ON)', s => s.dcOk] ],
+      hint: ['PV+ ➔ IN+ ثم OUT+ ➔ DC+ الإنفرتر', 'PV- ➔ IN- ثم OUT- ➔ DC- الإنفرتر'] },
+    { title: 'مانع الصواعق والتأريض', comp: 'SPD', brief: 'احمِ الإنفرتر من الصواعق.',
+      mount: { SPD: 1 },
+      wires: [['B0_OUT+','B1_DCP',R_], ['B0_OUT-','B1_DCN',B_], ['B1_PE','GND_1',G_]],
+      goals: [
+        ['ركّب مانع الصواعق SPD', () => !!first('SPD')],
+        ['DC+ على خط الموجب', () => !!first('SPD') && linked(first('SPD').id('DCP'), 'PV_POS')],
+        ['DC- على خط السالب', () => !!first('SPD') && linked(first('SPD').id('DCN'), 'PV_NEG')],
+        ['PE على بارة التأريض', () => !!first('SPD') && linked(first('SPD').id('PE'), 'GND_1')],
+        ['الإنفرتر ما زال يعمل', s => s.dcOk] ],
+      hint: ['OUT+ لقاطع DC ➔ طرف DC+ بالمانع', 'OUT- ➔ طرف DC-', 'طرف PE ➔ بارة التأريض'] },
+    { title: 'نوّر البيت بأمان', comp: 'RCCB', brief: 'مرّر كهرباء الإنفرتر عبر RCCB ثم القاطع الفرعي إلى المنزل.',
+      mount: { RCCB: 8, MCB_1P: 11 },
+      wires: [['AC_IN_L','B8_L',R_], ['AC_IN_N','B8_N',B_], ['B8_NO','N_BAR_1',B_], ['B8_LO','B11_IN',R_], ['B11_OUT','HOME_L',R_], ['N_BAR_3','HOME_N',B_]],
+      goals: [
+        ['ركّب RCCB وقاطعاً فرعياً 1P', () => !!first('RCCB') && !!first('MCB_1P')],
+        ['خط الحار يمر عبر RCCB', () => !!first('RCCB') && protects(first('RCCB'), 'AC_IN_L', 'HOME_L')],
+        ['النيوترال يمر عبر RCCB', () => !!first('RCCB') && protects(first('RCCB'), 'AC_IN_N', 'HOME_N')],
+        ['القاطع الفرعي يحمي خط المنزل', () => !!first('MCB_1P') && protects(first('MCB_1P'), 'AC_IN_L', 'HOME_L')],
+        ['البيت مضاء', s => s.homeOn] ],
+      hint: ['مخرج الإنفرتر L/N ➔ أعلى RCCB', 'N السفلي لـ RCCB ➔ بارة N', 'L السفلي ➔ طرف 1 للقاطع الفرعي ➔ طرف 2 إلى HOME L', 'بارة N ➔ HOME N'] },
+    { title: 'التحكم بالمؤقت والكونتاكتور', comp: 'TIMER', brief: 'خلّي المؤقت يتحكم بكهرباء البيت. السلك المباشر بين RCCB والقاطع الفرعي غير موصول هذه المرة.',
+      skip: ['B8_LO|B11_IN'],
+      mount: { TIMER: 9, CONTACTOR: 10 },
+      wires: [['B8_LO','B9_L',R_], ['N_BAR_2','B9_N',B_], ['B9_LO','B10_A1',R_], ['N_BAR_1','B10_A2',B_], ['B8_LO','B10_L1',R_], ['B10_T1','B11_IN',R_]],
+      goals: [
+        ['ركّب المؤقت والكونتاكتور', () => !!first('TIMER') && !!first('CONTACTOR')],
+        ['المؤقت مغذّى (L و N)', () => { const t = first('TIMER'); if (!t) return false; const s = closedNet(); return s.net(t.id('L')) === s.hot && s.net(t.id('N')) === s.neu; }],
+        ['ملف الكونتاكتور يعمل', s => !!first('CONTACTOR') && !!s.coil.get(first('CONTACTOR'))],
+        ['فصل المؤقت يطفئ البيت', () => !!first('TIMER') && closedNet().homeOn && !solve(new Set([first('TIMER')]), true, true).homeOn],
+        ['البيت مضاء', s => s.homeOn] ],
+      hint: ['RCCB-L ➔ L المؤقت، وبارة N ➔ N المؤقت', 'OUT المؤقت ➔ A1، و A2 ➔ بارة N', 'RCCB-L ➔ L1، ثم T1 ➔ طرف 1 للقاطع الفرعي'] },
+    { title: 'لمبة الفحص والتسليم', comp: 'PILOT_LAMP', brief: 'أضف لمبة تبيّن وجود الجهد، وسلّم طبلوناً مطابقاً.',
+      mount: { PILOT_LAMP: 12 },
+      wires: [['B11_OUT','B12_X1',R_], ['N_BAR_4','B12_X2',B_]],
+      goals: [
+        ['ركّب لمبة الفحص', () => !!first('PILOT_LAMP')],
+        ['اللمبة مضاءة', s => !!first('PILOT_LAMP') && !!s.lamps.get(first('PILOT_LAMP'))],
+        ['الفحص الهندسي بلا أخطاء أو تحذيرات توصيل', () => !inspect().items.some(i => i.lvl === 'err' || (i.lvl === 'warn' && !i.t.startsWith('⚡')))],
+        ['البيت مضاء', s => s.homeOn] ],
+      hint: ['خرج القاطع الفرعي (طرف 2) ➔ X1', 'بارة N ➔ X2'] }
+];
+// ===== ترتيب المراحل الخمس: الطبلون الحالي هو المرحلة 3 =====
+STAGES.forEach((s, i) => { s.kind = 'board'; s.group = 3; s.num = '3.' + (i + 1); });
+const PV = { voc: 49.9, vmp: 41.9, isc: 14, imp: 13.1, w: 550 };
+const LIM = { voc: 450, vmin: 120, imp: 27, kw: 5000 };
+const W1 = [
+  { kind: 'pv', group: 1, num: '1', title: 'تركيب الألواح', n: 8, s: 4, p: 2, brief: 'ركّب 8 ألواح ووصّلها بالإنفرتر لتحصل على المخرج المطلوب.', hint: ['التوالي (موجب لوح ➔ سالب اللي بعده) بيجمع الفولت', '4 ألواح توالي = 167.6V ، فاعمل سلسلتين كل وحدة 4 ألواح', 'التوازي بيجمع الأمبير: سالب بداية السلسلتين ➔ سالب الإنفرتر، وموجب نهايتهم ➔ موجب الإنفرتر'] } ];
+const W2 = [
+  { kind: 'bat', group: 2, num: '2', title: 'تركيب البطاريات', n: 4, v: 25.6, s: 2, p: 2, brief: 'ركّب 4 بطاريات ووصّلها بالإنفرتر لتحصل على المخرج المطلوب.', hint: ['كل بطاريتين توالي = 51.2V', 'بعدين المجموعتين توازي = 200Ah', 'سالب بداية المجموعتين ➔ سالب الإنفرتر، وموجب نهايتهم ➔ موجب الإنفرتر'] } ];
+// الطبلون كما هو في الأصل: بدون خطوات، ومعه الحل النموذجي
+STAGES.splice(0, STAGES.length, ...W1, ...W2, { kind: 'board', group: 3, num: '3', title: 'الطبلون' });
+const GROUP_NAMES = { 1: '☀️ المرحلة 1: الألواح', 2: '🔋 المرحلة 2: البطاريات', 3: '⚡ المرحلة 3: الطبلون' };
+
+// ===== ورشة الألواح والبطاريات =====
+let ws = null;
+function openWorkshop(st) {
+    ws = { st, count: 0, wires: [], sel: null };
+    el('ws-title').textContent = st.num + ' — ' + st.title; el('ws-brief').textContent = st.brief;
+    el('ws-hint').style.display = 'none'; el('workshop').style.display = 'block'; el('workshop').scrollTop = 0;
+    wsMsg('', ''); wsRender();
+}
+function closeWorkshop() { el('workshop').style.display = 'none'; ws = null; }
+function wsMsg(t, cls) { const m = el('ws-msg'); m.textContent = t; m.className = cls; m.style.display = t ? 'block' : 'none'; }
+function wsAdd(d) { ws.count = Math.max(0, Math.min(8, ws.count + d)); ws.wires = ws.wires.filter(w => w.every(id => !/^[ab]\d/.test(id) || +id.slice(1, -1) < ws.count)); ws.sel = null; wsMsg('', ''); wsRender(); }
+function wsTerm(id) {
+    if (!ws.sel) ws.sel = id; else { if (ws.sel !== id && !ws.wires.some(w => w.includes(id) && w.includes(ws.sel))) ws.wires.push([ws.sel, id]); ws.sel = null; playWireSound(); }
+    wsMsg('', ''); wsRender();
+}
+function wsCut(i) { ws.wires.splice(i, 1); wsMsg('', ''); wsRender(); }
+function wsFind() {
+    const p = {}; const f = a => { while (p[a] && p[a] !== a) a = p[a]; return a; };
+    const u = (a, b) => { const x = f(a), y = f(b); p[x] = p[x] || x; p[y] = p[y] || y; if (x !== y) p[x] = y; };
+    ws.wires.forEach(w => u(w[0], w[1]));
+    return f;
+}
+function ladder(src, P, N) {
+    const seen = new Set(); let node = N, s = 0, p = 0;
+    while (node !== P) {
+        const lv = src.filter(x => x.neg === node);
+        if (!lv.length || lv.some(x => x.pos !== lv[0].pos || seen.has(x.i)) || src.filter(x => x.pos === lv[0].pos).length !== lv.length || (p && lv.length !== p)) return null;
+        lv.forEach(x => seen.add(x.i)); p = lv.length; s++; node = lv[0].pos;
+    }
+    return seen.size === src.length && src.length ? { s, p } : null;
+}
+function analyze() {
+    const f = wsFind(), P = f('OUT+'), N = f('OUT-'), k = ws.st.kind === 'pv' ? 'a' : 'b';
+    const src = [...Array(ws.count)].map((_, i) => ({ i, pos: f(k + i + '+'), neg: f(k + i + '-') }));
+    if (P === N || src.some(x => x.pos === x.neg)) return { err: '🔥 قصر! الموجب والسالب موصولين مع بعض.', danger: true };
+    for (const x of src) { const y = src.find(o => o.i > x.i && o.pos === x.neg && o.neg === x.pos); if (y) { const n = ws.st.kind === 'pv' ? 'لوح' : 'بطارية'; return { err: `🔥 قصر! ${n} ${x.i + 1} و${n} ${y.i + 1} موصولين بسلكين: موجب كل وحدة على سالب الثانية. للتوالي بيكفي سلك واحد (موجب ➔ سالب).`, danger: true }; } }
+    if (src.some(x => x.pos === N || x.neg === P)) return { err: '⚠️ القطبية معكوسة على مدخل الإنفرتر.', danger: true };
+    const lad = ladder(src, P, N); if (lad) return lad;
+    const seen = new Set(), lens = [];
+    for (const start of src.filter(x => x.neg === N)) {
+        let c = start, len = 0;
+        while (c) {
+            if (seen.has(c.i)) return { err: 'التوصيل غير صحيح، راجع الأسلاك.' };
+            seen.add(c.i); len++;
+            if (c.pos === P) break;
+            const ins = src.filter(x => x.pos === c.pos), outs = src.filter(x => x.neg === c.pos);
+            if (ins.length !== 1 || outs.length !== 1) return { err: 'الدائرة غير مكتملة أو في وصلة غلط بنص السلسلة.' };
+            c = outs[0];
+        }
+        lens.push(len);
+    }
+    if (!src.length || seen.size !== src.length) return { err: 'الدائرة غير مكتملة: في قطع مش موصولة.' };
+    if (lens.some(l => l !== lens[0])) return { err: '⚠️ السلاسل غير متساوية بالطول.', danger: true };
+    return { s: lens[0], p: lens.length };
+}
+// كل سلك يمشي في الفراغ تحت الصف وعلى جانبي الرسم، فلا يمر فوق أي قطعة غير موصول بها
+function wirePath(w, pos, i) {
+    const onPanel = id => /^[ab]\d/.test(id), row = id => Math.floor(+id.slice(1, -1) / 4);
+    let [a, b] = w; if (!onPanel(a) || (onPanel(b) && row(b) < row(a))) [a, b] = [b, a];
+    const A = pos[a], B = pos[b], k = i % 6, lane = id => 112 + row(id) * 130 + k * 5;
+    const side = x => x < 196 ? -5 - (i % 4) * 5 : 394 + (i % 4) * 5;
+    if (!onPanel(a)) { const y = 330 + k * 3; return `M${A} V${y} H${B[0]} V${B[1]}`; }
+    if (onPanel(b)) {
+        if (row(a) === row(b)) return `M${A} V${lane(a)} H${B[0]} V${B[1]}`;
+        return `M${A} V${lane(a)} H${side((A[0] + B[0]) / 2)} V${lane(b)} H${B[0]} V${B[1]}`;
+    }
+    if (ws.st.kind === 'bat') return `M${A} V${lane(a) + (b === 'OUT+' ? 70 : 40)} H${B[0]} V${B[1]}`;
+    if (row(a) === 1) return `M${A} V${lane(a) + 20} H${B[0]} V${B[1]}`;
+    return `M${A} V${lane(a)} H${side(B[0])} V${300 + k * 6} H${B[0]} V${B[1]}`;
+}
+function wsSvg() {
+    const pv = ws.st.kind === 'pv', k = pv ? 'a' : 'b', pos = {};
+    let g = '', tm = '';
+    const term = (id, x, y, red, label) => { pos[id] = [x, y]; return `<g class="t" data-t="${id}" onclick="wsTerm('${id}')"><circle cx="${x}" cy="${y}" r="17" fill="transparent"/><circle cx="${x}" cy="${y}" r="10" fill="${red ? '#ef4444' : '#3b82f6'}" stroke="${ws.sel === id ? '#facc15' : '#fff'}" stroke-width="${ws.sel === id ? 4 : 1.5}"/><text x="${x}" y="${y + 4}" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">${label}</text></g>`; };
+    for (let i = 0; i < ws.count; i++) {
+        const x = 8 + (i % 4) * 97, y = 12 + Math.floor(i / 4) * 130;
+        g += `<rect x="${x}" y="${y}" width="86" height="96" rx="6" fill="${pv ? '#1d3f7a' : '#1f2937'}" stroke="#94a3b8" stroke-width="2"/>`;
+        tm += `<text style="pointer-events:none;paint-order:stroke;stroke:#0f172a;stroke-width:3px" x="${x + 43}" y="${y + 24}" text-anchor="middle" fill="#fff" font-size="12">${pv ? 'لوح ' + (i + 1) : 'بطارية ' + (i + 1)}</text><text direction="ltr" style="pointer-events:none;paint-order:stroke;stroke:#0f172a;stroke-width:3px" x="${x + 43}" y="${y + 43}" text-anchor="middle" fill="#cbd5e1" font-size="14" font-weight="bold">${pv ? PV.vmp : ws.st.v} V</text><text direction="ltr" style="pointer-events:none;paint-order:stroke;stroke:#0f172a;stroke-width:3px" x="${x + 43}" y="${y + 58}" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="bold">${pv ? PV.imp + ' A' : '100 Ah'}</text>`;
+        tm += term(k + i + '-', x + 20, y + 74, false, '−') + term(k + i + '+', x + 66, y + 74, true, '+');
+    }
+    g += `<rect x="90" y="350" width="220" height="64" rx="8" fill="#e2e8f0"/><text x="200" y="372" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="bold">الإنفرتر ${pv ? 'مدخل PV' : '48V'}</text>`;
+    tm += term('OUT-', 130, 394, false, '−') + term('OUT+', 270, 394, true, '+');
+    const lines = ws.wires.map((w, i) => {
+        if (!pos[w[0]] || !pos[w[1]]) return '';
+        const d = wirePath(w, pos, i);
+        const red = w.every(id => id.endsWith('+')), blue = w.every(id => id.endsWith('-'));
+        return `<g class="w" onclick="wsCut(${i})"><path d="${d}" fill="none" stroke="transparent" stroke-width="9"/><path d="${d}" fill="none" stroke="${red ? '#f87171' : blue ? '#60a5fa' : '#facc15'}" stroke-width="3" stroke-linejoin="round"/></g>`; }).join('');
+    return `<svg viewBox="-26 0 444 424" xmlns="http://www.w3.org/2000/svg">${g}${lines}${tm}</svg>`;
+}
+const opt = (v, cur, t) => `<option value="${v}" ${String(cur) === String(v) ? 'selected' : ''}>${t}</option>`;
+const sel = (label, fn, cur, list, unit) => `<label>${label}<select onchange="${fn}">${opt('', cur, 'اختر')}${list.map(v => opt(v, cur, v + ' ' + unit)).join('')}</select></label>`;
+function wsSet(k, v) { ws[k] = v; wsMsg('', ''); wsRender(); }
+function wsApp(a) { if (ws.lines[a]) delete ws.lines[a]; else ws.lines[a] = { c: '', b: '' }; wsMsg('', ''); wsRender(); }
+function wsRender() {
+    const st = ws.st, pv = st.kind === 'pv';
+    const spec = pv
+        ? `<div class="card"><b>☀️ كل لوح بيعطي</b><div class="nums"><span><i>${PV.vmp}</i>فولت</span><span><i>${PV.imp}</i>أمبير</span><span><i>${PV.w}</i>واط</span></div></div>`
+        : `<div class="card"><b>🔋 كل بطارية</b><div class="nums"><span><i>${st.v}</i>فولت</span><span><i>100</i>أمبير ساعة</span></div></div>`;
+    const goal = pv
+        ? `<div class="card goal"><b>🎯 المخرج المطلوب بعد التجميع</b><div class="nums"><span><i>167.6</i>فولت</span><span><i>26.2</i>أمبير</span><span><i>4400</i>واط</span></div></div>`
+        : `<div class="card goal"><b>🎯 المخرج المطلوب بعد التجميع</b><div class="nums"><span><i>51.2</i>فولت</span><span><i>200</i>أمبير ساعة</span></div></div>`;
+    let h = spec + goal + '<small>💡 <b>توالي</b>: موجب مع سالب، بيجمع الفولت. <b>توازي</b>: موجب مع موجب وسالب مع سالب، بيجمع الأمبير.</small>';
+    h += `<div class="tools"><button onclick="wsAdd(1)" class="add">➕ ${pv ? 'ركّب لوح' : 'ركّب بطارية'}</button><button onclick="wsAdd(-1)">➖ فك</button><span>${ws.count} من ${st.n}</span></div>`;
+    h += `<div class="next">👉 ${ws.count < st.n ? `ركّب ${pv ? 'الألواح' : 'البطاريات'} (باقي ${st.n - ws.count})` : ws.sel ? 'الان انقر الطرف الثاني' : 'وصّل: انقر طرفاً ثم الطرف الثاني. انقر السلك لحذفه.'}</div>`;
+    h += wsSvg();
+    const r = ws.count ? analyze() : { err: 'لسا ما ركّبت إشي.' };
+    const row = (name, now, want, unit) => `<div class="row ${Math.abs(now - want) < 0.05 ? 'yes' : ''}"><span>${name}</span><b dir="ltr">${now} ${unit}</b><small>المطلوب ${want}</small></div>`;
+    let info = '<b>📟 الناتج الحالي</b>';
+    if (r.err) info += `<p>${r.err}</p>`;
+    else if (pv) info += row('الفولت', +(r.s * PV.vmp).toFixed(1), 167.6, 'V') + row('الأمبير', +(r.p * PV.imp).toFixed(1), 26.2, 'A') + row('القدرة', r.s * r.p * PV.w, 4400, 'W');
+    else info += row('الفولت', +(r.s * st.v).toFixed(1), 51.2, 'V') + row('السعة', r.p * 100, 200, 'Ah');
+    el('ws-board').innerHTML = h; el('ws-info').innerHTML = info;
+}
+function wsVerdict() {
+    const st = ws.st;
+    if (ws.count !== st.n) return { t: `المطلوب تركيب ${st.n} قطع.` };
+    const r = analyze(); if (r.err) return { t: r.err, danger: r.danger };
+    if (st.kind === 'pv') {
+        if (r.s * PV.voc > LIM.voc) return { t: '🔥 الفولت أعلى من حد الإنفرتر.', danger: true };
+        if (r.p * PV.imp > LIM.imp) return { t: '⚠️ الأمبير أعلى من حد الإنفرتر.', danger: true };
+    } else if (r.s * st.v > 60) return { t: '🔥 الفولت أعلى من إنفرتر 48V.', danger: true };
+    if (r.s !== st.s || r.p !== st.p) return { t: 'التوصيل شغال، بس الناتج مش زي المطلوب. قارن الأرقام.' };
+    return null;
+}
+function wsCheck() {
+    if (done) return;
+    const bad = wsVerdict();
+    if (bad) { if (bad.danger) mistake = true; playResultSound(false); wsMsg(bad.t, 'bad'); return; }
+    wsMsg('✅ التوصيل صحيح وآمن!', 'ok'); win();
+}
+
+
+
+const SAVE_KEY = 'solarStagesV3';
+let activeStage = -1, hintUsed = false, mistake = false, done = false, building = false, winTimer = null;
+let progress = {};
+try { progress = JSON.parse(localStorage.getItem(SAVE_KEY)) || {}; } catch (e) {}
+const saveProgress = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(progress)); } catch (e) {} };
+const unlocked = i => i === 0 || !!progress[i - 1];
+const starText = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+const starsNow = () => 3 - (hintUsed ? 1 : 0) - (mistake ? 1 : 0);
+const el = id => document.getElementById(id);
+
+function modal(title, body, actions) {
+    el('sm-title').textContent = title; el('sm-body').innerHTML = body;
+    const box = el('sm-actions'); box.innerHTML = '';
+    actions.forEach(a => { const b = document.createElement('button'); b.textContent = a[0]; b.className = 'flex-1 py-2 rounded-xl font-bold text-sm ' + (a[2] || 'bg-slate-700'); b.onclick = a[1]; box.appendChild(b); });
+    el('stage-modal').classList.remove('hidden'); el('stage-modal').classList.add('flex');
+}
+function closeStageModal() { el('stage-modal').classList.add('hidden'); el('stage-modal').classList.remove('flex'); }
+function openStages() {
+    clearTimeout(winTimer);
+    const cards = STAGES.map((s, i) => (i === 0 || STAGES[i - 1].group !== s.group ? `<h4 class="font-bold text-sky-300 pt-1">${GROUP_NAMES[s.group]}</h4>` : '') + `<button ${unlocked(i) ? `onclick="startStage(${i})"` : 'disabled'} class="w-full text-right p-3 rounded-xl border flex justify-between gap-2 ${unlocked(i) ? 'border-sky-500/50 bg-slate-800 hover:bg-slate-700' : 'border-slate-700 bg-slate-900 opacity-50'}"><span>${unlocked(i) ? '' : '🔒 '}${s.num} ${s.title}</span><span class="text-amber-300 whitespace-nowrap">${starText(progress[i] || 0)}</span></button>`).join('');
+    modal('🏆 المراحل', cards, [['🆓 الوضع الحر', freeMode, 'bg-indigo-600'], ['إغلاق', closeStageModal]]);
+}
+function freeMode() {
+    clearTimeout(winTimer); const was = activeStage; activeStage = -1; closeWorkshop();
+    el('stage-hud').classList.add('hidden'); closeStageModal();
+    if (was >= 0) resetAll(true);
+    showToast('الوضع الحر: كل إشي مفتوح', 'info');
+}
+function startStage(i) {
+    if (i < 0 || !unlocked(i)) return;
+    clearTimeout(winTimer); closeStageModal(); closeReport();
+    building = true; activeStage = i; resetAll(true);
+    closeWorkshop();
+    const st0 = STAGES[i];
+    if (st0.kind === 'pv' || st0.kind === 'bat' || st0.kind === 'load') { hintUsed = false; mistake = false; done = false; building = false; el('stage-hud').classList.add('hidden'); setMode('view', true); openWorkshop(st0); return; }
+    if (st0.kind === 'fault') {
+        _reference();
+        if (st0.cut) { const k = wires.findIndex(w => w.from + '|' + w.to === st0.cut); disposeWire(wires[k]); wires.splice(k, 1); }
+        if (st0.add) createWireConnection(termById.get(st0.add[0]), termById.get(st0.add[1]), 0xef4444, true);
+    }
+    const skip = st0.skip || [];
+    const before = st0.kind === 'board' ? STAGES.slice(0, i).filter(x => x.kind === 'board') : [];
+    before.forEach(st => Object.entries(st.mount).forEach(([t, n]) => mountBreakerOnSlot(dinSlots[n], t, true)));
+    before.forEach(st => st.wires.forEach(([a, b, c]) => { if (!skip.includes(a + '|' + b)) createWireConnection(termById.get(a), termById.get(b), c, true); }));
+    hintUsed = false; mistake = false; done = false; building = false;
+    el('stage-hud').classList.remove('hidden'); el('hud-hint').classList.add('hidden');
+    el('hud-title').textContent = `${STAGES[i].num} ${STAGES[i].title}`;
+    el('hud-brief').textContent = STAGES[i].brief;
+    selectComponentType(st0.comp); setMode(st0.kind === 'fault' ? 'wire' : 'mount', true); refreshSlots(); updateSimulation();
+    showToast(st0.kind === 'fault' ? 'في خلل مخفي، افحص ولاقيه' : 'ابدأ بالتركيب، ثم انتقل إلى توصيل الأسلاك', 'info');
+}
+function checkStage() {
+    if (activeStage < 0 || building || !simState || !STAGES[activeStage].goals) return;
+    if (!done && (simState.hazard || tripsThisUpdate.length)) mistake = true;
+    const res = STAGES[activeStage].goals.map(g => [g[0], !!g[1](simState)]);
+    el('hud-goals').innerHTML = res.map(r => `<li class="${r[1] ? 'text-emerald-300' : 'text-slate-400'}">${r[1] ? '✅' : '⬜'} ${r[0]}</li>`).join('');
+    el('hud-stars').textContent = 'النجوم: ' + starText(done ? progress[activeStage] : starsNow());
+    if (!done && !simState.faults.length && res.every(r => r[1])) win();
+}
+function win() {
+    done = true; const i = activeStage, n = starsNow();
+    progress[i] = Math.max(progress[i] || 0, n); saveProgress();
+    winTimer = setTimeout(() => {
+        playResultSound(true);
+        const last = i === STAGES.length - 1;
+        const note = n === 3 ? 'ممتاز! بدون تلميحات وبدون أخطاء.' : [hintUsed ? 'استخدمت تلميحاً' : '', mistake ? 'صار خطأ خطير أثناء الشغل' : ''].filter(Boolean).join(' و');
+        modal(last ? '🎉 خلّصت كل المراحل!' : '🎉 أحسنت!', `<p class="text-3xl text-center text-amber-300">${starText(n)}</p><p class="text-center">${note}</p>`,
+            [last ? ['🆓 الوضع الحر', freeMode, 'bg-emerald-600'] : ['المرحلة التالية ⬅️', () => startStage(i + 1), 'bg-emerald-600'], ['📋 المراحل', openStages]]);
+    }, 700);
+}
+function showHint() {
+    if (activeStage < 0) return;
+    if (!done) hintUsed = true;
+    const text = STAGES[activeStage].hint.map(h => `<p>• ${h}</p>`).join('');
+    if (ws) { el('ws-hint').innerHTML = text; el('ws-hint').style.display = 'block'; return; }
+    el('hud-hint').innerHTML = text; el('hud-hint').classList.remove('hidden'); checkStage();
+}
+function toggleHud() { const h = el('hud-content').classList.toggle('hidden'); el('hud-toggle').textContent = h ? '▼' : '▲'; }
+
+// ربط المراحل بالمحاكي
+const _update = updateSimulation, _reset = resetAll, _reference = loadReference, _start = startApp;
+updateSimulation = function () { const r = _update(); checkStage(); return r; };
+resetAll = function (silent) { if (!silent && activeStage >= 0) return startStage(activeStage); _reset(silent); };
+loadReference = function () { if (activeStage >= 0) return showToast('الحل النموذجي متاح في الوضع الحر، استخدم 💡 تلميح', 'warning'); _reference(); };
+startApp = function () { _start(); openStages(); };
+// ===== المسار الموجّه: مودل ➔ زر فوق القسم ➔ المرحلة =====
+const PHASES = {
+    1: { icon: '☀️', name: 'الألواح', btn: '☀️ تركيب الألواح', msg: 'يجب تركيب الألواح في البداية.', at: [-12.6, -1.0, 0.8], cam: [-12.6, -1.8, 0.6], half: 4.2, min: 17 },
+    2: { icon: '🔋', name: 'البطاريات', btn: '🔋 تركيب البطاريات', msg: 'الألواح جاهزة. الان لازم تركّب البطاريات.', at: [6.9, 9.0, 0], cam: [6.9, 9.2, 0], half: 3.2, min: 17 },
+    3: { icon: '⚡', name: 'الطبلون', btn: '⚡ تركيب الطبلون', msg: 'البطاريات جاهزة. الان دور الطبلون: التركيب والتوصيل.', at: [0, 3.6, 0.6], cam: [0, 1.6, 0], half: 8.2, min: 27 }
+};
+let spotStage = -1, onBoard = false;
+const nextStage = () => STAGES.findIndex((s, i) => !progress[i]);
+const allDone = () => nextStage() < 0;
+function chrome_(mode) {
+    // بنظهر أزرار المحاكي حسب المكان، لتبقى الشاشة واضحة
+    const show = (node, v) => { if (node) node.style.display = v ? '' : 'none'; };
+    show(el('mode-view').parentElement, mode !== 'spot');
+    show(el('btn-test'), mode !== 'spot');
+    show(document.querySelector('[onclick="loadReference()"]'), mode === 'free');
+    show(document.querySelector('[onclick="resetAll()"]'), mode !== 'spot');
+    show(el('status-indicator'), mode !== 'spot');
+}
+function hideSpot() { spotStage = -1; el('spot').style.display = 'none'; }
+function focusOn(p) {
+    cameraAngle = { theta: 0, phi: Math.PI / 2.1 };
+    cameraRadius = Math.max(p.min, p.half / (Math.tan(21 * Math.PI / 180) * (innerWidth / innerHeight)));
+    cameraTarget.set(...p.cam); updateCameraPosition();
+}
+function placeSpot() {
+    if (spotStage >= 0) {
+        const p = PHASES[STAGES[spotStage].group], v = new THREE.Vector3(...p.at).project(camera), b = el('spot');
+        const hdr = el('app-header').getBoundingClientRect().bottom, w = b.offsetWidth / 2 + 8;
+        const x = (v.x + 1) / 2 * innerWidth, y = (1 - v.y) / 2 * innerHeight;
+        b.style.left = Math.max(w, Math.min(innerWidth - w, x || innerWidth / 2)) + 'px';
+        b.style.top = Math.max(hdr + 105, Math.min(innerHeight - 40, y || innerHeight / 2)) + 'px';
+    }
+    requestAnimationFrame(placeSpot);
+}
+function showSpot(i) {
+    clearTimeout(winTimer); closeStageModal(); closeReport(); closeWorkshop();
+    onBoard = false; activeStage = -1; el('stage-hud').classList.add('hidden'); resetAll(true); setMode('view', true);
+    const st = STAGES[i], p = PHASES[st.group];
+    spotStage = i; chrome_('spot'); focusOn(p);
+    el('spot').textContent = p.btn;
+    el('spot').style.display = 'block';
+    showToast('اضغط الزر «' + el('spot').textContent + '»', 'info');
+}
+const stepList = cur => Object.entries(PHASES).map(([g, p]) => {
+    const fin = STAGES.every((s, i) => s.group !== +g || progress[i]);
+    return `<div class="p-3 rounded-xl border flex justify-between gap-2 ${+g === cur ? 'border-amber-400 bg-amber-500/20 font-bold' : 'border-slate-700 bg-slate-900'}"><span>${g}. ${p.icon} ${p.name}</span><span>${fin ? '✅' : +g === cur ? '👈 الان' : '🔒'}</span></div>`;
+}).join('');
+function guide() {
+    const i = nextStage();
+    if (i < 0) return openStages();
+    const g = STAGES[i].group, p = PHASES[g];
+    modal(g === 1 ? 'أهلاً فيك 👋' : 'المرحلة الجاية', `<p class="text-base font-bold text-amber-300">${p.msg}</p>` + stepList(g),
+        [['تمام، يلا نبدأ', () => showSpot(i), 'bg-emerald-600']]);
+}
+openStages = function () {
+    clearTimeout(winTimer);
+    const i = nextStage(), cur = i < 0 ? 0 : STAGES[i].group;
+    const acts = [];
+    if (i >= 0) acts.push(activeStage >= 0 || onBoard ? ['رجوع للشغل', closeStageModal, 'bg-emerald-600'] : ['متابعة', () => showSpot(i), 'bg-emerald-600']);
+    else acts.push(['🆓 الوضع الحر', freeMode, 'bg-emerald-600']);
+    acts.push(['🔄 من الأول', () => { progress = {}; saveProgress(); guide(); }]);
+    modal(i < 0 ? '🎉 خلّصت كل المراحل' : '📋 المراحل', stepList(cur), acts);
+};
+win = function () {
+    done = true; const i = activeStage, n = starsNow();
+    progress[i] = Math.max(progress[i] || 0, n); saveProgress();
+    winTimer = setTimeout(() => {
+        playResultSound(true);
+        const g = STAGES[i].group, nx = STAGES[i + 1];
+        const stars = `<p class="text-3xl text-center text-amber-300">${starText(n)}</p>`;
+        if (nx && nx.group === g) return modal('👍 ممتاز', stars + `<p class="text-center">الخطوة الجاية: ${nx.title}</p>`, [['التالي', () => startStage(i + 1), 'bg-emerald-600']]);
+        const title = { 1: '🎉 خلصت المرحلة الأولى: الألواح', 2: '🎉 خلصت المرحلة الثانية: البطاريات', 3: '🏆 المنظومة كاملة وشغالة' }[g];
+        modal(title, stars, [nx ? ['التالي', guide, 'bg-emerald-600'] : ['🆓 الوضع الحر', freeMode, 'bg-emerald-600']]);
+    }, 700);
+};
+const _startStage = startStage, _free = freeMode;
+startStage = function (i) {
+    if (i < 0 || !unlocked(i)) return;
+    hideSpot(); onBoard = STAGES[i].kind === 'board';
+    if (!onBoard) { chrome_('stage'); return _startStage(i); }
+    closeStageModal(); closeWorkshop(); activeStage = -1; el('stage-hud').classList.add('hidden');
+    resetAll(true); chrome_('free'); setMode('view', true); focusOn(PHASES[3]);
+    showToast('ركّب ووصّل الطبلون، أو اضغط «🎓 الحل النموذجي»', 'info');
+};
+freeMode = function () { onBoard = false; hideSpot(); chrome_('free'); _free(); resetCamera(); };
+startApp = function () { _start(); clearTimeout(toastTimeout); el('toast-box').classList.add('opacity-0'); placeSpot(); guide(); };
+
+// ===== قائمة أسلاك الطبلون: تمييز أو حذف سلك محدد =====
+let marked = null;
+function markWire(w) {
+    if (marked) marked.mesh.material.emissive.setHex(0x000000);
+    marked = w === marked ? null : w;
+    if (marked) marked.mesh.material.emissive.setHex(0xfacc15);
+    renderWireList();
+}
+function deleteWire(w) {
+    const i = wires.indexOf(w); if (i < 0) return;
+    if (marked === w) marked = null;
+    disposeWire(w); wires.splice(i, 1); selectedTerminal = null; highlightRing.visible = false;
+    playWireSound(); showToast('تم حذف السلك', 'info'); updateSimulation();
+}
+function renderWireList() {
+    const box = el('wire-list'); if (!box) return;
+    if (marked && !wires.includes(marked)) marked = null;
+    box.innerHTML = `<p class="font-bold text-xs text-slate-200">🧵 الأسلاك الموصولة (${wires.length})</p>` + (wires.length ? '' : '<p class="text-[11px] text-slate-500">لسا ما في أسلاك.</p>');
+    wires.slice().reverse().forEach(w => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center gap-2 p-1.5 rounded-lg border ' + (w === marked ? 'border-amber-400 bg-amber-500/20' : 'border-slate-700 bg-slate-800/60');
+        const name = document.createElement('button'); name.className = 'flex-1 min-w-0 text-right text-[11px] flex items-center gap-2'; name.onclick = () => markWire(w);
+        const dot = document.createElement('span'); dot.className = 'w-3 h-3 shrink-0 rounded-full'; dot.style.background = hexStr(w.color);
+        const text = document.createElement('span'); text.className = 'min-w-0';
+        [['من: ', w.fromLabel], ['إلى: ', w.toLabel]].forEach(([k, v]) => { const l = document.createElement('span'); l.className = 'block'; const n = document.createElement('bdi'); n.textContent = v; l.append(k, n); text.appendChild(l); });
+        name.append(dot, text);
+        const del = document.createElement('button'); del.className = 'shrink-0 px-2 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-bold'; del.textContent = '🗑️ حذف'; del.onclick = () => deleteWire(w);
+        row.append(name, del); box.appendChild(row);
+    });
+}
+const _updateList = updateSimulation;
+updateSimulation = function () { const r = _updateList(); renderWireList(); return r; };
+
+// ===== عمل حر + لافتات الألواح والبطاريات: دخول مباشر على التجميع مع حفظ شغل المتدرب =====
+const ASM_KEY = 'solarAsmV1';
+let saves = {};
+try { saves = JSON.parse(localStorage.getItem(ASM_KEY)) || {}; } catch (e) {}
+const storeSaves = () => { try { localStorage.setItem(ASM_KEY, JSON.stringify(saves)); } catch (e) {} };
+const VIEWS = [ { i: 0, name: 'الألواح', at: [-12.6, 0.45, 1.35] }, { i: 1, name: 'البطاريات', at: [6.9, 10.95, 0] } ];
+const viewMeshes = [];
+let restoring = false;
+function modelWires(st) {
+    const k = st.kind === 'pv' ? 'a' : 'b', out = [];
+    for (let p = 0; p < st.p; p++) {
+        const from = p * st.s;
+        out.push(['OUT-', k + from + '-']);
+        for (let n = from; n < from + st.s - 1; n++) out.push([k + n + '+', k + (n + 1) + '-']);
+        out.push([k + (from + st.s - 1) + '+', 'OUT+']);
+    }
+    return out;
+}
+function signTexture(v) {
+    const ok = !!progress[v.i], label = ok ? `✅ ${v.name} مجمّعة` : `🔧 جمّع ${v.name}`;
+    return canvasTex(640, 100, c => {
+        c.fillStyle = ok ? '#047857' : '#0369a1'; c.fillRect(0, 0, 640, 100);
+        c.strokeStyle = ok ? '#6ee7b7' : '#7dd3fc'; c.lineWidth = 8; c.strokeRect(4, 4, 632, 92);
+        c.fillStyle = '#ffffff'; c.font = 'bold 44px Cairo, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(label, 320, 52);
+    });
+}
+function refreshSigns() { viewMeshes.forEach((m, n) => { m.material.map = signTexture(VIEWS[n]); m.material.needsUpdate = true; }); }
+// الدخول على التجميع: يرجّع ما ركّبه المتدرب، وإن لم يركّب شيئاً يبدأ فارغاً
+function openAssembly(i) {
+    clearTimeout(winTimer); closeStageModal(); closeReport();
+    const st = STAGES[i], old = saves[i] || (progress[i] ? { count: st.n, wires: modelWires(st) } : null);
+    activeStage = i; hintUsed = false; mistake = false; done = false;
+    restoring = true; openWorkshop(st); restoring = false;
+    if (old) { ws.count = old.count; ws.wires = old.wires.map(w => w.slice()); }
+    done = !!progress[i] && !wsVerdict();
+    wsRender();
+    if (done) wsMsg(`✅ ${st.kind === 'pv' ? 'الألواح' : 'البطاريات'} مجمّعة وشغالة.`, 'ok');
+}
+function leaveAssembly() {
+    clearTimeout(winTimer); activeStage = -1; closeStageModal(); closeWorkshop();
+    if (!onBoard) { const i = nextStage(); if (i >= 0) showSpot(i); }
+}
+const _wsRender = wsRender;
+wsRender = function () {
+    _wsRender();
+    if (restoring || activeStage < 0) return;
+    saves[activeStage] = { count: ws.count, wires: ws.wires }; storeSaves();
+    // إذا فكّ المتدرب شيئاً بعد التجميع، ترجع الحالة «غير مجمّع»
+    if (progress[activeStage] && wsVerdict()) { delete progress[activeStage]; saveProgress(); done = false; clearTimeout(winTimer); refreshSigns(); }
+};
+const _guidedStart = startStage, _guidedFree = freeMode, _guidedWin = win;
+startStage = function (i) {
+    const st = STAGES[i]; if (!st) return;
+    if (st.kind === 'board') { _guidedStart(i); return; }
+    if (ws && activeStage === i) { delete saves[i]; delete progress[i]; storeSaves(); saveProgress(); refreshSigns(); }
+    openAssembly(i);
+};
+freeMode = function () {
+    // الخروج من التجميع لا يمسح الطبلون
+    if (ws) { clearTimeout(winTimer); activeStage = -1; closeWorkshop(); }
+    if (onBoard) closeStageModal();
+    _guidedFree(); onBoard = true; chrome_('free');
+};
+win = function () {
+    done = true; const i = activeStage, n = starsNow(), name = STAGES[i].kind === 'pv' ? 'الألواح' : 'البطاريات';
+    progress[i] = Math.max(progress[i] || 0, n); saveProgress(); refreshSigns();
+    winTimer = setTimeout(() => {
+        playResultSound(true);
+        modal(`✅ تم تجميع ${name}`, `<p class="text-3xl text-center text-amber-300">${starText(n)}</p>`,
+            [onBoard ? ['رجوع للمشهد', leaveAssembly, 'bg-emerald-600'] : ['التالي', () => { activeStage = -1; closeWorkshop(); guide(); }, 'bg-emerald-600']]);
+    }, 700);
+};
+openStages = function () {
+    clearTimeout(winTimer);
+    const i = nextStage(), working = activeStage >= 0 || onBoard, acts = [];
+    if (working) acts.push(['رجوع للشغل', closeStageModal, 'bg-emerald-600']);
+    if (i >= 0) acts.push(['المراحل بالترتيب', () => showSpot(i), 'bg-sky-600']);
+    acts.push(['🆓 عمل حر', freeMode, 'bg-indigo-600']);
+    acts.push(['🔄 من الأول', () => { progress = {}; saves = {}; saveProgress(); storeSaves(); refreshSigns(); closeWorkshop(); activeStage = -1; guide(); }]);
+    modal('📋 المراحل', stepList(i < 0 ? 0 : STAGES[i].group), acts);
+};
+guide = function () {
+    const i = nextStage();
+    if (i < 0) return openStages();
+    const g = STAGES[i].group;
+    modal(g === 1 ? 'أهلاً فيك 👋' : 'المرحلة الجاية', `<p class="text-base font-bold text-amber-300">${PHASES[g].msg}</p>` + stepList(g),
+        [['تمام، يلا نبدأ', () => showSpot(i), 'bg-emerald-600'], ['🆓 عمل حر (تخطّي)', freeMode, 'bg-indigo-600']]);
+};
+// اللافتة جزء من المشهد نفسه: ثابتة فوق القسم ولا تلحق الشاشة
+function addViewButtons() {
+    VIEWS.forEach(v => {
+        const m = mk(new THREE.PlaneGeometry(4.2, 0.66), new THREE.MeshBasicMaterial({ map: signTexture(v) }), ...v.at);
+        m.userData = { view: v.i }; scene.add(m); viewMeshes.push(m);
+    });
+    const dom = renderer.domElement; let down = { x: 0, y: 0 };
+    const over = e => { setRay(e); return raycaster.intersectObjects(viewMeshes)[0]; };
+    dom.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; });
+    dom.addEventListener('pointerup', e => {
+        if ((e.button !== 0 && e.pointerType === 'mouse') || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) return;
+        const h = over(e); if (h) openAssembly(h.object.userData.view);
+    });
+    dom.addEventListener('pointermove', e => { if (e.pointerType !== 'touch' && over(e)) dom.style.cursor = 'pointer'; });
+}
+const _boot = startApp;
+startApp = function () {
+    const free = document.createElement('button'); free.id = 'btn-free'; free.textContent = '🆓 عمل حر'; free.onclick = () => freeMode();
+    free.className = 'shrink-0 whitespace-nowrap px-2 md:px-3 py-1.5 md:py-2 rounded-xl text-[11px] md:text-sm font-bold bg-violet-600 hover:bg-violet-500 text-white';
+    document.querySelector('[onclick="openStages()"]').after(free);
+    _boot(); addViewButtons();
+};
+// ===== الحل النموذجي يركّب الألواح والبطاريات أيضاً =====
+const _fullReference = loadReference;
+loadReference = function () {
+    if (activeStage >= 0) return _fullReference();
+    _fullReference();
+    VIEWS.forEach(v => { const st = STAGES[v.i]; saves[v.i] = { count: st.n, wires: modelWires(st) }; progress[v.i] = progress[v.i] || 1; });
+    storeSaves(); saveProgress(); refreshSigns();
+    showToast('تم بناء الحل النموذجي: الألواح والبطاريات والطبلون', 'success');
 };
 </script>
 </body>
